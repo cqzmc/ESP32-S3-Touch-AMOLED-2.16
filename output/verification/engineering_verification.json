@@ -1,5 +1,5 @@
 {
-  "version": "4.1.0",
+  "version": "4.2.0",
   "total_checks": 15,
   "passed": 15,
   "failed": 0,
@@ -53,7 +53,7 @@
     {
       "check": "three_independent_keycaps_pretravel_and_clearance",
       "pass": true,
-      "detail": "gaps=[0.198, 0.198, 0.198] mm, inter_key_overlap=0.0 mm3"
+      "detail": "gaps=[0.148, 0.148, 0.148] mm, inter_key_overlap=0.0 mm3"
     },
     {
       "check": "usbc_continuous_hollow_body_plug_sweep",
@@ -63,7 +63,7 @@
     {
       "check": "zero_hardware_xy_living_spring_rear_cover",
       "pass": true,
-      "detail": "barb=0.6mm, XY_strain=0.92% (<=1.5% safe!), static_overlap=0.0mm3, 0-hardware clean corners"
+      "detail": "barb=0.95mm (0.83mm lock!), XY_strain=1.05% (<=1.5% safe!), static_overlap=0.0mm3"
     },
     {
       "check": "pairwise_mechanical_interference_free",
@@ -71,19 +71,19 @@
       "detail": "0.0000 mm3 overlap across ALL 21 mechanical part pairs (strict <0.01 mm3!)"
     },
     {
-      "check": "v41_structural_walls_and_assembly_audit",
+      "check": "v42_closed_neck_and_structural_audit",
       "pass": true,
-      "detail": "deck_front_wall=2.00mm, neck_fb_wall=1.95mm, keycap_foot=21.1mm2, hair_pin_track_maxX=28.40mm"
+      "detail": "closed_neck_rear_bridge=96.1mm3 (100% closed!), deck_front_wall=2.00mm, neck_front_wall=2.20mm, keycap_foot=21.1mm2, hair_pin_maxX=28.40mm"
     },
     {
       "check": "standing_stability_and_cg",
       "pass": true,
-      "detail": "mass=124.8g, CG=(-0.05,+6.96,60.8)mm, rear_margin=19.8mm, tip_force=0.33N"
+      "detail": "mass=134.7g, CG=(-0.05,+3.40,58.0)mm, footprint_Y=[-24.7,35.4], front_margin=28.1mm (0.50N), rear_margin=32.0mm (0.57N)"
     }
   ],
   "stl_stats": {
     "01_head_shell_charcoal": {
-      "triangles": 6352,
+      "triangles": 6196,
       "non_manifold_edges": 0,
       "watertight": true,
       "z_min_mm": 0.0,
@@ -94,49 +94,49 @@
       "non_manifold_edges": 0,
       "watertight": true,
       "z_min_mm": 0.0,
-      "z_max_mm": 5.9
+      "z_max_mm": 6.25
     },
     "03_hair_crown_white": {
-      "triangles": 155448,
+      "triangles": 155996,
       "non_manifold_edges": 0,
       "watertight": true,
       "z_min_mm": 0.0,
       "z_max_mm": 67.26
     },
     "04_headset_arch_cyan": {
-      "triangles": 31826,
+      "triangles": 31762,
       "non_manifold_edges": 0,
       "watertight": true,
-      "z_min_mm": 0.0026,
+      "z_min_mm": 0.0042,
       "z_max_mm": 28.0
     },
     "05a_keycap_left_orange": {
-      "triangles": 5583,
+      "triangles": 5445,
       "non_manifold_edges": 0,
       "watertight": true,
       "z_min_mm": 0.0,
-      "z_max_mm": 28.15
+      "z_max_mm": 28.2
     },
     "05b_keycap_center_cyan": {
-      "triangles": 7550,
+      "triangles": 7272,
       "non_manifold_edges": 0,
       "watertight": true,
       "z_min_mm": 0.0,
-      "z_max_mm": 28.58
+      "z_max_mm": 28.63
     },
     "05c_keycap_right_white": {
-      "triangles": 5559,
+      "triangles": 5459,
       "non_manifold_edges": 0,
       "watertight": true,
       "z_min_mm": 0.0,
-      "z_max_mm": 28.15
+      "z_max_mm": 28.2
     },
     "06_body_seated_charcoal": {
-      "triangles": 29668,
+      "triangles": 30922,
       "non_manifold_edges": 0,
       "watertight": true,
       "z_min_mm": 0.0,
-      "z_max_mm": 45.88
+      "z_max_mm": 45.07
     }
   }
 }

@@ -50,10 +50,10 @@ def _make_full_round_earcup(sx):
 
     parts = []
 
-    # 1. Plush Rounded Studio Ear-Pad Cushion (soft 2-stage rounded torus rim from |X|=28.1 to |X|=34.0)
+    # 1. Plush Rounded Studio Ear-Pad Cushion (hugs 01_head_shell tightly at 0.15 mm gap -> zero sloppy side gap!)
     p_c1 = cq.Solid.makeCone(
-        r_pad - 2.2, r_pad - 0.4, 1.4,
-        cq.Vector(sx * (x_wall + 0.3), CUP_Y, CUP_Z),
+        r_pad - 2.2, r_pad - 0.4, 1.55,
+        cq.Vector(sx * (x_wall + 0.15), CUP_Y, CUP_Z),
         cq.Vector(sx, 0, 0),
     )
     p_c1b = cq.Solid.makeCone(
@@ -98,15 +98,15 @@ def _make_full_round_earcup(sx):
         cq.Vector(sx, 0, 0),
     )
 
-    # 4. Two smooth low-spread rounded guide pins docking into 01_head_shell (1.05 mm engagement -> -36% headband spread!)
+    # 4. Two tight precision guide pins docking into 01_head_shell (Ø3.90 in Ø4.16 socket -> 0.13 mm/side, 1.20 mm engagement!)
     for pz in H["cup_pin_z_offsets"]:
         pin_cyl = cyl_x(
-            sx * (x_wall - 0.50) if sx > 0 else -(x_wall + 2.5),
-            3.0, 1.90, cy=H["cup_pin_y"], cz=pz,
+            sx * (x_wall - 0.65) if sx > 0 else -(x_wall + 2.5),
+            3.15, 1.95, cy=H["cup_pin_y"], cz=pz,
         )
         pin_tip = cq.Solid.makeCone(
-            1.90, 1.15, 0.55,
-            cq.Vector(sx * (x_wall - 0.48), H["cup_pin_y"], pz),
+            1.95, 1.20, 0.55,
+            cq.Vector(sx * (x_wall - 0.63), H["cup_pin_y"], pz),
             cq.Vector(-sx, 0, 0),
         )
         parts.extend([pin_cyl, pin_tip])
@@ -231,18 +231,18 @@ def build_headset_arch():
 
     headset = fuse_all([arch_upper, deck, *side_parts])
 
-    # 4. Cut 3 Precision Independent Mechanical Switch Sockets + Aligned Lofted Neck Bays (v4.1 P0-3: 0.0000 mm3 clash!)
+    # 4. Cut 3 Tight Precision Independent Mechanical Switch Sockets (0.20-0.30 mm/side X2D calibrated guidance, 0.00 mm3 clash!)
     for idx, bx in enumerate(D["button_x_positions"]):
         cx_top = KC["crown_x_offsets"][idx]  # -11.4, 0.0, +11.4 mm
         z_base = KC["crown_z_bases"][idx]    #  44.2, 45.0, 44.2 mm
-        # Upper square keycap travel bay (11.0 x 10.5 mm -> crisp reveal gap around 9.8x9.8 tilted Cherry/SA crown!)
-        upper_bay = rrect_extrude_z(11.0, 10.5, 1.6, z_base - 0.85, 9.0, cx=cx_top, cy=ky)
-        # Aligned angled neck clearance loft strictly enveloping the keycap's angled neck with >= 0.45 mm all-around gap!
-        nw_bot = cq.Workplane(cq.Plane(origin=(bx, ky, z_base - 2.0), xDir=(1, 0, 0), normal=(0, 0, 1))).rect(8.6, 10.0).val()
-        nw_top = cq.Workplane(cq.Plane(origin=(cx_top, ky, z_base + 0.6), xDir=(1, 0, 0), normal=(0, 0, 1))).rect(10.6, 10.3).val()
+        # Tighter upper square keycap travel bay (10.5 x 10.3 mm -> crisp 0.25-0.30 mm/side reveal around 9.8x9.8 crown!)
+        upper_bay = rrect_extrude_z(10.5, 10.3, 1.6, z_base - 0.85, 9.0, cx=cx_top, cy=ky)
+        # Aligned angled neck clearance loft strictly enveloping the keycap's angled neck with 0.35 mm smooth gap!
+        nw_bot = cq.Workplane(cq.Plane(origin=(bx, ky, z_base - 2.0), xDir=(1, 0, 0), normal=(0, 0, 1))).rect(8.5, 9.8).val()
+        nw_top = cq.Workplane(cq.Plane(origin=(cx_top, ky, z_base + 0.6), xDir=(1, 0, 0), normal=(0, 0, 1))).rect(10.2, 10.1).val()
         neck_bay = cq.Solid.makeLoft([nw_bot, nw_top], ruled=True)
-        # Lower recessed captive flange seat tucked strictly inside switch deck (8.8 x 11.8 mm -> Y in [3.70, 15.50]!)
-        flange_bay = rrect_extrude_z(8.8, 11.8, 1.3, 37.5, (z_base - 0.95) - 37.5, cx=bx, cy=ky)
+        # Tighter recessed captive flange seat (8.7 x 11.8 mm around 8.3 x 11.4 mm flange -> 0.20 mm/side + 0.55 mm top catch!)
+        flange_bay = rrect_extrude_z(8.7, 11.8, 1.3, 37.5, (z_base - 0.95) - 37.5, cx=bx, cy=ky)
         headset = headset.cut(upper_bay).cut(neck_bay).cut(flange_bay)
 
     return headset.clean()

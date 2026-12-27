@@ -33,11 +33,11 @@ EXPECTED_STEPS = [
 ]
 
 EXPECTED_3MFS = [
-    "AnnieBaby_v4.1_ALL_SinglePlate_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P2_White_Hair_Light_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P3_Cyan_Headset_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P4_Keycaps_3pcs_0Sup_020_X2D.3mf",
+    "AnnieBaby_v4.2_ALL_SinglePlate_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P2_White_Hair_Light_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P3_Cyan_Headset_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P4_Keycaps_3pcs_0Sup_020_X2D.3mf",
 ]
 
 FORBIDDEN_PREFIXES = ("hardware/", "firmware/", "server/", "tools/", "output/.cache/", "cad/reference/")

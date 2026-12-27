@@ -218,16 +218,41 @@ def make_factory_device_dummy():
     return fuse_all(parts)
 
 
+def shield_neck_prism_z(half_w, y_front, y_side_end, y_apex, apex_half_w, z0, length, r_front=2.4):
+    """100% CLOSED 5-wall self-supporting shield key (45° rear roof along +Y -> 0 support & 0 rear slit!)."""
+    if length < 0:
+        z0 = z0 + length
+        length = -length
+    p = cq.Plane(origin=(0.0, 0.0, z0), xDir=(1, 0, 0), normal=(0, 0, 1))
+    # Soft 45° front-corner chamfers (r_front) for smooth mating & zero sharp stress points
+    f = min(r_front, half_w - 1.0)
+    return (
+        cq.Workplane(p)
+        .moveTo(-half_w + f, y_front)
+        .lineTo(half_w - f, y_front)
+        .lineTo(half_w, y_front + f)
+        .lineTo(half_w, y_side_end)
+        .lineTo(apex_half_w, y_apex)
+        .lineTo(-apex_half_w, y_apex)
+        .lineTo(-half_w, y_side_end)
+        .lineTo(-half_w, y_front + f)
+        .close()
+        .extrude(length)
+        .val()
+    )
+
+
 def head_to_world(shape):
-    """Place head-local shape onto the 10-deg upward-tilted body neck seat."""
+    """Place head-local shape onto the balanced 6-deg upward-tilted body neck seat (centered CG!)."""
     tilt = PARAMS["head"]["tilt_deg"]
     neck_z = PARAMS["body"]["neck_z_top"]
+    head_y = PARAMS["body"].get("head_world_y", -1.5)
     neck_y = PARAMS["head"]["neck_y"]
     out_h = PARAMS["head"]["outer_z"]
-    # Head bottom center (0, neck_y, -out_h/2) maps to world (0, 2.0, neck_z)
+    # Head bottom center (0, neck_y, -out_h/2) maps to world (0, head_y, neck_z)
     s = shape.translate(cq.Vector(0.0, -neck_y, out_h / 2.0))
     s = s.rotate((0, 0, 0), (1, 0, 0), -tilt)
-    s = s.translate(cq.Vector(0.0, 2.0, neck_z))
+    s = s.translate(cq.Vector(0.0, head_y, neck_z))
     return s
 
 

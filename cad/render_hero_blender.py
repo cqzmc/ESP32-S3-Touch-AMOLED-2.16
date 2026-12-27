@@ -533,6 +533,7 @@ def main():
     neck_y = PARAMS["head"]["neck_y"]
     out_h = PARAMS["head"]["outer_z"]
     neck_z = PARAMS["body"]["neck_z_top"]
+    head_y = PARAMS["body"].get("head_world_y", -1.5)
     ct, st = math.cos(tilt), math.sin(tilt)
 
     def xform_stl_head_to_world(src: Path, dst: Path):
@@ -543,7 +544,7 @@ def main():
         v = arr["v"].reshape(-1, 3).astype(np.float64)
         y1 = v[:, 1] - neck_y
         z1 = v[:, 2] + out_h / 2.0
-        v[:, 1] = y1 * ct - z1 * st + 2.0
+        v[:, 1] = y1 * ct - z1 * st + head_y
         v[:, 2] = y1 * st + z1 * ct + neck_z
         arr["v"] = v.reshape(n, 3, 3).astype(np.float32)
         p0, p1, p2 = arr["v"][:, 0], arr["v"][:, 1], arr["v"][:, 2]

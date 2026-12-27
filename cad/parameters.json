@@ -1,8 +1,8 @@
 {
-  "project": "AnnieBaby-ESP32-S3-AMOLED-2.16-ConceptC-v4.1-BatchReady",
+  "project": "AnnieBaby-ESP32-S3-AMOLED-2.16-ConceptC-v4.2-X2D-Calibrated",
   "printer": "Bambu Lab X2D 0.4 nozzle",
   "filament": "Bambu PLA Basic",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "design_goals": {
     "module_count": 6,
     "head_body_keycaps_support_free": true,
@@ -43,11 +43,11 @@
     "speaker_z_span": 11.0
   },
   "tolerances": {
-    "device_slip_xy": 0.30,
-    "device_slip_depth": 0.40,
-    "snap_fit_gap": 0.25,
-    "press_fit_gap": 0.20,
-    "keycap_pre_travel": 0.20,
+    "device_slip_xy": 0.12,
+    "device_slip_depth": 0.05,
+    "snap_fit_gap": 0.12,
+    "press_fit_gap": 0.10,
+    "keycap_pre_travel": 0.15,
     "m2_clearance_dia": 2.30,
     "m2_csk_outer_dia": 4.10,
     "m2_pilot_dia": 1.65
@@ -68,10 +68,10 @@
     "visor_chamfer": 1.2,
     "mic_duct_dia": 3.2,
     "neck_y": 10.6,
-    "neck_socket_x": 22.4,
-    "neck_socket_y": 16.4,
-    "neck_socket_depth": 4.6,
-    "tilt_deg": 10.0,
+    "neck_socket_x": 21.2,
+    "neck_socket_y": 21.2,
+    "neck_socket_depth": 3.8,
+    "tilt_deg": 6.0,
     "cup_pin_y": 18.2,
     "cup_pin_z_offsets": [-9.5, 9.5]
   },
@@ -90,7 +90,7 @@
   },
   "keycaps": {
     "y_center": 9.6,
-    "stem_width": 4.4,
+    "stem_width": 4.8,
     "crown_base_x": 9.6,
     "crown_base_y": 9.6,
     "crown_top_x": 6.8,
@@ -103,13 +103,14 @@
   },
   "body": {
     "neck_z_top": 40.5,
-    "neck_tenon_x": 22.1,
-    "neck_tenon_y": 16.1,
+    "head_world_y": -1.5,
+    "neck_tenon_x": 21.0,
+    "neck_tenon_y": 20.96,
     "neck_tenon_height": 8.0,
-    "cable_bore_x": 16.2,
-    "cable_bore_y": 11.8,
-    "cable_arch_x": 15.0,
-    "cable_arch_z": 11.5
+    "cable_bore_x": 15.2,
+    "cable_bore_y": 10.2,
+    "cable_arch_x": 15.6,
+    "cable_arch_z": 14.5
   },
   "colors_rgb": {
     "charcoal": [0.21, 0.24, 0.28],

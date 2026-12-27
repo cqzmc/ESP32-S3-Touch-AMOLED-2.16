@@ -23,13 +23,14 @@ def _head_to_world_vtk_transform():
     """Exact rigid transform matching `common.head_to_world()` for VTK polydata."""
     tilt = PARAMS["head"]["tilt_deg"]
     neck_z = PARAMS["body"]["neck_z_top"]
+    head_y = PARAMS["body"].get("head_world_y", -1.5)
     neck_y = PARAMS["head"]["neck_y"]
     out_h = PARAMS["head"]["outer_z"]
     tr = vtk.vtkTransform()
     tr.PostMultiply()
     tr.Translate(0.0, -neck_y, out_h / 2.0)
     tr.RotateX(-tilt)
-    tr.Translate(0.0, 2.0, neck_z)
+    tr.Translate(0.0, head_y, neck_z)
     return tr
 
 
@@ -192,10 +193,10 @@ def main():
     render_scene(items_screen, p4, camera=(255, -15, 66), focus=(0, 6, 60))
     make_contact_sheet(
         [
-            (p1, "v4.0 MASTER: FRONT 3/4 (WITH HAIR)"),
-            (p2, "v4.0 MASTER: FRONT VIEW (NO DRAWSTRINGS + CURVED DECK)"),
-            (p3, "v4.0 MASTER: REAR 3/4 (BACK HAIR + OPEN USB-C ARCH)"),
-            (p4, "v4.0 MASTER: RIGHT SIDE (REFINED 360 STUDIO CUP)"),
+            (p1, "v4.2 X2D CALIBRATED: FRONT 3/4 (WITH HAIR)"),
+            (p2, "v4.2 X2D CALIBRATED: FRONT VIEW (TIGHT FIT + CURVED DECK)"),
+            (p3, "v4.2 X2D CALIBRATED: REAR 3/4 (WIDE BASE + OPEN USB-C ARCH)"),
+            (p4, "v4.2 X2D CALIBRATED: RIGHT SIDE (CLOSED SHIELD NECK + 360 CUP)"),
         ],
         PREV_DIR / "concept_c_v4_4view.png",
         grid=(2, 2),
@@ -284,7 +285,7 @@ def main():
     for p in (p1, p2, p3, p4, ps1, ps2, dm1, dm2):
         if p.exists():
             p.unlink()
-    print("v4.0 renders saved to", PREV_DIR, flush=True)
+    print("v4.2 renders saved to", PREV_DIR, flush=True)
 
 
 if __name__ == "__main__":

@@ -38,10 +38,8 @@ KC = PARAMS["keycaps"]
 
 def _export_keepouts(ko_dir: Path):
     """Export exact CadQuery mechanical keepout meshes (head-local coords) for Blender EXACT boolean subtraction."""
-    # 1. Exact head_shell outer envelope + 0.30 mm slip-fit + downward installation clearance sweep!
-    # Because hair drops straight DOWN (-Z) onto 01_head_shell from above, sweeping head_shell's footprint
-    # downward to Z = -32 ensures ZERO undercut lock-in so the hair slides on/off smoothly!
-    clr = 0.35
+    # 1. Tight Bambu X2D calibrated head_shell outer envelope + 0.16 mm snug slip-fit (down from 0.35 mm!)
+    clr = 0.16
     ch_f = 2.0
     hs_front = rrect_loft_y(
         OUT_W - 2 * ch_f + 2 * clr, OUT_H - 2 * ch_f + 2 * clr, OUT_R - ch_f * 0.7 + clr, Y_FRONT - clr,
@@ -117,9 +115,9 @@ def _export_keepouts(ko_dir: Path):
     ko_bot = box_xyz(-45.0, 45.0, -35.0, 45.0, -45.0, -24.5)
     cq.exporters.export(ko_bot, str(ko_dir / "ko_07_bottom_clear.stl"), tolerance=0.04, angularTolerance=0.12)
 
-    # 8. Positive Top Locating Ribs (union into underside of hair crown to dock cleanly into 01_head_shell slots!)
+    # 8. Snug Top Locating Ribs (3.76 mm wide inside 4.00 mm head_shell slots -> 0.12 mm/side rattle-free fit!)
     ribs = [
-        box_xyz(hx - 1.85, hx + 1.85, Y_FRONT + 3.8, 21.4, OUT_H / 2.0 - 1.75, OUT_H / 2.0 + 3.5)
+        box_xyz(hx - 1.88, hx + 1.88, Y_FRONT + 3.6, 21.6, OUT_H / 2.0 - 1.82, OUT_H / 2.0 + 3.5)
         for hx in (-17.5, 17.5)
     ]
     cq.exporters.export(fuse_all(ribs), str(ko_dir / "add_hair_ribs.stl"), tolerance=0.04, angularTolerance=0.12)

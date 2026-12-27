@@ -113,7 +113,7 @@ def build_all_parts(rebuild_hair=True):
     print_ready = {k: orient_for_print(v, PRINT_ORIENTATIONS[k]) for k, v in head_local.items()}
     print_ready["06_body_seated_charcoal"] = orient_for_print(body_seated, PRINT_ORIENTATIONS["06_body_seated_charcoal"])
 
-    print(f"Built all v4.1 modules (7 B-Rep + 1 Blender Vinyl Hair Sculpt) in {time.time() - t0:.1f}s.", flush=True)
+    print(f"Built all v4.2 modules (7 B-Rep + 1 Blender Vinyl Hair Sculpt) in {time.time() - t0:.1f}s.", flush=True)
     return head_local, assembled_world, print_ready, hair_local_stl, hair_print_stl
 
 
@@ -124,10 +124,10 @@ def export_all():
                 f.unlink()
 
     head_local, assembled_world, print_ready, hair_local_stl, hair_print_stl = build_all_parts(rebuild_hair=True)
-    manifest = {"version": "4.1.0", "module_count": 6, "piece_count": len(assembled_world) + 1, "parts": {}}
+    manifest = {"version": "4.2.0", "module_count": 6, "piece_count": len(assembled_world) + 1, "parts": {}}
 
-    assy_no_hair = cq.Assembly(name="AnnieBaby_ConceptC_v41_NoHair_CyberBot")
-    assy_full = cq.Assembly(name="AnnieBaby_ConceptC_v41_Full_WithHair")
+    assy_no_hair = cq.Assembly(name="AnnieBaby_ConceptC_v42_NoHair_CyberBot")
+    assy_full = cq.Assembly(name="AnnieBaby_ConceptC_v42_Full_WithHair")
 
     for name, w_shp in assembled_world.items():
         ckey = PART_COLOR_KEY[name]
@@ -189,8 +189,8 @@ def export_all():
     assy_full.export(str(STEP_DIR / "assembly_full_with_device.step"))
 
     manifest["total_volume_mm3"] = round(sum(p["volume_mm3"] for p in manifest["parts"].values()), 2)
-    (VER_DIR / "build_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nTOTAL v4.1 VOLUME: {manifest['total_volume_mm3']} mm3 across 6 detachable modules (all 8 in STEP + STL!)", flush=True)
+    (VER_DIR / "build_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+    print(f"\nTOTAL v4.2 VOLUME: {manifest['total_volume_mm3']} mm3 across 6 detachable modules (all 8 in STEP + STL!)", flush=True)
     return head_local, assembled_world, print_ready, hair_local_stl, hair_print_stl, manifest
 
 

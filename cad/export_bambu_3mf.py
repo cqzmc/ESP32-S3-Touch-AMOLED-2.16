@@ -66,11 +66,12 @@ BASE_020 = {
 }
 
 MODES = {
-    # 0-support structural parts @ 0.24mm (P1 Charcoal: 01+02+06)
+    # 0-support structural parts @ 0.24mm (P1 Charcoal/Cream: 01+02+06, 6 bottom layers for extra low-CG base weight!)
     "fast_zero": (PROC_024, {
         **BASE_024,
         "wall_loops": "3",
-        "sparse_infill_density": "10%",
+        "bottom_shell_layers": "6",
+        "sparse_infill_density": "15%",
         "sparse_infill_pattern": "cubic",
         "enable_support": "0",
         "bridge_no_support": "1",
@@ -133,11 +134,11 @@ ALL_8 = [
 ]
 
 KITS = [
-    ("AnnieBaby_v4.1_ALL_SinglePlate_Fast_X2D.3mf", ALL_8, "fast_tree_struct"),
-    ("AnnieBaby_v4.1_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf", ["01_head_shell_charcoal.stl", "02_rear_cover_charcoal.stl", "06_body_seated_charcoal.stl"], "fast_zero"),
-    ("AnnieBaby_v4.1_P2_White_Hair_Light_Fast_X2D.3mf", ["03_hair_crown_white.stl"], "fast_hair_light"),
-    ("AnnieBaby_v4.1_P3_Cyan_Headset_Fast_X2D.3mf", ["04_headset_arch_cyan.stl"], "fast_tree_struct"),
-    ("AnnieBaby_v4.1_P4_Keycaps_3pcs_0Sup_020_X2D.3mf", ["05a_keycap_left_orange.stl", "05b_keycap_center_cyan.stl", "05c_keycap_right_white.stl"], "fine_keycap_brim"),
+    ("AnnieBaby_v4.2_ALL_SinglePlate_Fast_X2D.3mf", ALL_8, "fast_tree_struct"),
+    ("AnnieBaby_v4.2_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf", ["01_head_shell_charcoal.stl", "02_rear_cover_charcoal.stl", "06_body_seated_charcoal.stl"], "fast_zero"),
+    ("AnnieBaby_v4.2_P2_White_Hair_Light_Fast_X2D.3mf", ["03_hair_crown_white.stl"], "fast_hair_light"),
+    ("AnnieBaby_v4.2_P3_Cyan_Headset_Fast_X2D.3mf", ["04_headset_arch_cyan.stl"], "fast_tree_struct"),
+    ("AnnieBaby_v4.2_P4_Keycaps_3pcs_0Sup_020_X2D.3mf", ["05a_keycap_left_orange.stl", "05b_keycap_center_cyan.stl", "05c_keycap_right_white.stl"], "fine_keycap_brim"),
 ]
 
 
@@ -156,8 +157,8 @@ def main():
         f.unlink()
 
     summary = {
-        "version": "4.1.0",
-        "profile_tier": "High-Efficiency Fast-Print (0.24mm main + 0.20mm keycaps)",
+        "version": "4.2.0",
+        "profile_tier": "X2D-Calibrated Tight-Tolerance Fast-Print (0.24mm main + 0.20mm keycaps)",
         "printer": MACHINE_NAME,
         "filament": FILAMENT_NAME,
         "kits": {},
@@ -233,7 +234,7 @@ def main():
                 flush=True,
             )
 
-    (VER_DIR / "slice_validation_x2d.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    (VER_DIR / "slice_validation_x2d.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

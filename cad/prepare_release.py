@@ -1,4 +1,4 @@
-"""Validate v4.1 release evidence and generate SHA-256 manifests (`release_sha256.json` or `SHA256SUMS.txt`)."""
+"""Validate v4.2 release evidence and generate SHA-256 manifests (`release_sha256.json` or `SHA256SUMS.txt`)."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -34,11 +34,11 @@ EXPECTED_STEPS = [
 ]
 
 EXPECTED_3MFS = [
-    "AnnieBaby_v4.1_ALL_SinglePlate_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P2_White_Hair_Light_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P3_Cyan_Headset_Fast_X2D.3mf",
-    "AnnieBaby_v4.1_P4_Keycaps_3pcs_0Sup_020_X2D.3mf",
+    "AnnieBaby_v4.2_ALL_SinglePlate_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P2_White_Hair_Light_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P3_Cyan_Headset_Fast_X2D.3mf",
+    "AnnieBaby_v4.2_P4_Keycaps_3pcs_0Sup_020_X2D.3mf",
 ]
 
 EXPECTED_PREVIEWS = [
