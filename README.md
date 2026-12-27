@@ -18,7 +18,7 @@ Ready-to-print **Bambu Lab X2D `.3mf`** · Universal **STL / STEP** · Parametri
   <img src="output/previews/hero.png" alt="ESP32-S3-Touch-AMOLED-2.16 Dual-Mode Pet Enclosure Showcase" width="100%">
 </p>
 
-<p align="center"><sub>Blender Cycles studio render directly from v4.1 CAD geometry with simulated AMOLED pixel eyes. Left: With detachable snow-white hair; Right: No-hair cyber-bot mode.</sub></p>
+<p align="center"><sub>Blender Cycles studio render directly from v4.1 CAD geometry with simulated AMOLED pixel faces. Left: Detachable snow-white hair + warm cream body; Right: No-hair cyber-bot mode + pastel sky-blue body.</sub></p>
 
 ---
 
@@ -48,7 +48,7 @@ Ready-to-print **Bambu Lab X2D `.3mf`** · Universal **STL / STEP** · Parametri
 | [`AnnieBaby_v4.1_P4_Keycaps_3pcs_0Sup_020_X2D.3mf`](output/3MF/AnnieBaby_v4.1_P4_Keycaps_3pcs_0Sup_020_X2D.3mf) | 0.20 mm · 3W · 15% Cubic | 05a/b/c 三颗独立键帽（**0 支撑**，6 mm 裙边） | `3.14 g` | `0h 14m` |
 | [`AnnieBaby_v4.1_ALL_SinglePlate_Fast_X2D.3mf`](output/3MF/AnnieBaby_v4.1_ALL_SinglePlate_Fast_X2D.3mf) | 0.24 mm · 3W · 10% Cubic | 全套 8 件单盘合打（单色速测） | `97.18 g` | `3h 38m` |
 
-> 无头发赛博机器人版仅需打印 `P1 + P3 + P4`，共 **`69.50 g` / `2h 27m`**。
+> **配色建议**：如宣传图所示，推荐将身体（`06`）使用**奶油白 / 象牙白 / 浅雾蓝**等浅色 PLA Basic 打印（与白色头发、青色耳机及炭黑屏幕框对比更清新可爱）；无头发赛博机器人版仅需打印 `P1 + P3 + P4`，共 **`69.50 g` / `2h 27m`**。
 
 ### Universal Source Files (6 Detachable Modules / 8 Pieces)
 
