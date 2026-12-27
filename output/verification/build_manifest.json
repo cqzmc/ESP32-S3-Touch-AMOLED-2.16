@@ -1,0 +1,159 @@
+{
+  "version": "4.1.0",
+  "module_count": 6,
+  "piece_count": 8,
+  "parts": {
+    "01_head_shell_charcoal": {
+      "color": "charcoal",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 21059.32,
+      "print_size_mm": [
+        56.09,
+        56.09,
+        31.04
+      ],
+      "world_bbox_mm": [
+        -27.8,
+        -10.26,
+        37.57,
+        27.8,
+        29.01,
+        97.14
+      ]
+    },
+    "02_rear_cover_charcoal": {
+      "color": "charcoal",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 7491.23,
+      "print_size_mm": [
+        51.5,
+        50.55,
+        6.04
+      ],
+      "world_bbox_mm": [
+        -25.75,
+        16.68,
+        40.11,
+        25.75,
+        28.94,
+        90.69
+      ]
+    },
+    "04_headset_arch_cyan": {
+      "color": "cyan",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 17918.85,
+      "print_size_mm": [
+        86.53,
+        62.42,
+        28.0
+      ],
+      "world_bbox_mm": [
+        -43.25,
+        -5.46,
+        52.05,
+        43.25,
+        23.34,
+        115.61
+      ]
+    },
+    "05a_keycap_left_orange": {
+      "color": "orange",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 1111.39,
+      "print_size_mm": [
+        10.98,
+        11.3,
+        28.43
+      ],
+      "world_bbox_mm": [
+        -16.43,
+        7.46,
+        91.28,
+        -6.0,
+        18.73,
+        119.97
+      ]
+    },
+    "05b_keycap_center_cyan": {
+      "color": "cyan",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 1119.67,
+      "print_size_mm": [
+        10.31,
+        11.3,
+        29.29
+      ],
+      "world_bbox_mm": [
+        -4.9,
+        7.46,
+        91.28,
+        4.9,
+        18.86,
+        120.44
+      ]
+    },
+    "05c_keycap_right_white": {
+      "color": "white",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 1111.39,
+      "print_size_mm": [
+        10.98,
+        11.3,
+        28.43
+      ],
+      "world_bbox_mm": [
+        6.0,
+        7.46,
+        91.28,
+        16.43,
+        18.73,
+        119.97
+      ]
+    },
+    "06_body_seated_charcoal": {
+      "color": "charcoal",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 42953.99,
+      "print_size_mm": [
+        60.68,
+        51.26,
+        45.99
+      ],
+      "world_bbox_mm": [
+        -30.4,
+        -24.29,
+        -0.24,
+        30.38,
+        27.15,
+        45.9
+      ]
+    },
+    "03_hair_crown_white": {
+      "color": "white",
+      "engine": "Blender 5.2 OpenVDB Vinyl Sculpt (Full STL + CAD STEP Proxy)",
+      "triangles": 155448,
+      "volume_mm3": 42602.76,
+      "print_size_mm": [
+        79.98,
+        50.96,
+        67.26
+      ]
+    }
+  },
+  "total_volume_mm3": 135368.6
+}

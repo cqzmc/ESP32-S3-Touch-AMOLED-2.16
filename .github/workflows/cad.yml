@@ -1,0 +1,67 @@
+name: CAD checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to check
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cad-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+      - name: Verify published files, SHA-256 manifest & reports
+        run: python cad/check_release.py
+      - name: Install CadQuery dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgl1 libegl1 libopengl0
+          python -m pip install -r cad/requirements.txt
+      - name: Compile CAD sources
+        run: python -m compileall -q cad
+      - name: Rebuild and validate all 7 CadQuery B-Rep mechanical solids
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "cad")
+          from part_head import build_head_shell, build_rear_cover, build_keycaps_set
+          from part_headset import build_headset_arch
+          from part_body import build_body_seated
+
+          parts = {
+              "01_head_shell_charcoal": build_head_shell(),
+              "02_rear_cover_charcoal": build_rear_cover(),
+              "04_headset_arch_cyan": build_headset_arch(),
+              **build_keycaps_set(),
+              "06_body_seated_charcoal": build_body_seated(),
+          }
+          for name, shp in parts.items():
+              assert len(shp.Solids()) == 1, f"{name}: solid count != 1"
+              assert shp.isValid(), f"{name}: invalid B-Rep"
+              print(f"[CI OK] {name:28s} vol={shp.Volume():.1f} mm3")
+          PY
+      # Note: Blender 5.2 OpenVDB hair sculpt and Bambu Studio X2D .3mf slicing run locally
+      # and are integrity-verified via output/verification/release_sha256.json.

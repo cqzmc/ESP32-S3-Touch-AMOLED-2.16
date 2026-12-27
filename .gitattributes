@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.py text=auto eol=lf
+*.md text=auto eol=lf
+*.json text=auto eol=lf
+*.yml text=auto eol=lf
+*.txt text=auto eol=lf
+*.stl binary
+*.step binary
+*.3mf binary
+*.png binary

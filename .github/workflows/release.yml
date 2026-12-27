@@ -1,0 +1,77 @@
+name: Release models
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Git tag to release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/cad.yml
+    with:
+      ref: ${{ inputs.tag || github.ref }}
+    permissions:
+      contents: read
+
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate tag and release manifest
+        shell: bash
+        run: |
+          git check-ref-format "refs/tags/$RELEASE_TAG"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$(git rev-parse HEAD)"
+          python cad/check_release.py
+      - name: Generate SHA256SUMS.txt
+        run: python cad/prepare_release.py
+      - name: Publish GitHub Release assets
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          ### 拓竹 Bambu Lab X2D 开箱即打 `.3mf`（PLA Basic · 高产快打档）
+          - `AnnieBaby_v4.1_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf`：炭黑零支撑 3 件（头壳 + 后盖 + 中空身体，`46.56 g / 1h 16m`）
+          - `AnnieBaby_v4.1_P2_White_Hair_Light_Fast_X2D.3mf`：雪白可拆全包头发（2 壁 15% 闪电填充，`26.20 g / 1h 15m`）
+          - `AnnieBaby_v4.1_P3_Cyan_Headset_Fast_X2D.3mf`：青色加固 360° 全圆耳机（`19.80 g / 0h 57m`）
+          - `AnnieBaby_v4.1_P4_Keycaps_3pcs_0Sup_020_X2D.3mf`：三颗独立机械键帽（0.20 mm 零支撑，`3.14 g / 0h 14m`）
+          - `AnnieBaby_v4.1_ALL_SinglePlate_Fast_X2D.3mf`：单盘 8 件合打试样版（`97.18 g / 3h 38m`）
+
+          ### 通用模型源文件
+          - 8 件打印级水密 `.stl` + 8 件可编辑 `.step` + 3 份装配总装 `.step`（含头发 / 无头发赛博模式 / 含开发板参照）
+          - `SHA256SUMS.txt`：全部 24 个发布模型文件的校验值
+
+          MIT License — 详细打印与零五金装机步骤见 `docs/INSTALL_GUIDE.md`。
+          NOTES
+          assets=(output/STL/*.stl output/STEP/*.step output/3MF/*.3mf output/SHA256SUMS.txt)
+          if gh release view -- "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload --clobber -- "$RELEASE_TAG" "${assets[@]}"
+            gh release edit --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md" -- "$RELEASE_TAG"
+          else
+            gh release create --verify-tag --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md" -- "$RELEASE_TAG" "${assets[@]}"
+          fi

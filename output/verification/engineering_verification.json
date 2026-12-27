@@ -1,0 +1,142 @@
+{
+  "version": "4.1.0",
+  "total_checks": 15,
+  "passed": 15,
+  "failed": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "check": "all_7_brep_parts_single_solid",
+      "pass": true,
+      "detail": "7/7 B-Rep single solid"
+    },
+    {
+      "check": "all_7_brep_parts_valid",
+      "pass": true,
+      "detail": "7/7 B-Rep valid"
+    },
+    {
+      "check": "all_8_stls_watertight_grounded",
+      "pass": true,
+      "detail": "8/8 watertight (0 non-manifold edges) & Z_min=0.00 mm"
+    },
+    {
+      "check": "device_zero_interference",
+      "pass": true,
+      "detail": "0.00 mm3 overlap across all 8 pieces"
+    },
+    {
+      "check": "device_rear_insertion_and_cover_corridor",
+      "pass": true,
+      "detail": "snags=[], rear_cover_corridor_hits=0"
+    },
+    {
+      "check": "amoled_active_area_100pct_clear",
+      "pass": true,
+      "detail": "38.99x38.99 mm VA 100% unobstructed (bangs clear!)"
+    },
+    {
+      "check": "dual_mics_unobstructed",
+      "pass": true,
+      "detail": "MIC1 & MIC2 clear above full 360° ear-cups & through hair"
+    },
+    {
+      "check": "right_speaker_chamber_open",
+      "pass": true,
+      "detail": "head_shell_hit=0.0 mm3 (straight into full Ø28 right studio cup)"
+    },
+    {
+      "check": "left_tf_slot_unobstructed_with_cup_clearance",
+      "pass": true,
+      "detail": "TF slot 100% clear in head_shell & recessed inside left ear-cup (1-sec lift-off access)"
+    },
+    {
+      "check": "three_independent_keycaps_pretravel_and_clearance",
+      "pass": true,
+      "detail": "gaps=[0.198, 0.198, 0.198] mm, inter_key_overlap=0.0 mm3"
+    },
+    {
+      "check": "usbc_continuous_hollow_body_plug_sweep",
+      "pass": true,
+      "detail": "chimney_12.4x6.8_hits={}, rear_exit_12.4x6.8_hit=0.0 mm3"
+    },
+    {
+      "check": "zero_hardware_xy_living_spring_rear_cover",
+      "pass": true,
+      "detail": "barb=0.6mm, XY_strain=0.92% (<=1.5% safe!), static_overlap=0.0mm3, 0-hardware clean corners"
+    },
+    {
+      "check": "pairwise_mechanical_interference_free",
+      "pass": true,
+      "detail": "0.0000 mm3 overlap across ALL 21 mechanical part pairs (strict <0.01 mm3!)"
+    },
+    {
+      "check": "v41_structural_walls_and_assembly_audit",
+      "pass": true,
+      "detail": "deck_front_wall=2.00mm, neck_fb_wall=1.95mm, keycap_foot=21.1mm2, hair_pin_track_maxX=28.40mm"
+    },
+    {
+      "check": "standing_stability_and_cg",
+      "pass": true,
+      "detail": "mass=124.8g, CG=(-0.05,+6.96,60.8)mm, rear_margin=19.8mm, tip_force=0.33N"
+    }
+  ],
+  "stl_stats": {
+    "01_head_shell_charcoal": {
+      "triangles": 6352,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0,
+      "z_max_mm": 30.6
+    },
+    "02_rear_cover_charcoal": {
+      "triangles": 1488,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0,
+      "z_max_mm": 5.9
+    },
+    "03_hair_crown_white": {
+      "triangles": 155448,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0,
+      "z_max_mm": 67.26
+    },
+    "04_headset_arch_cyan": {
+      "triangles": 31826,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0026,
+      "z_max_mm": 28.0
+    },
+    "05a_keycap_left_orange": {
+      "triangles": 5583,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0,
+      "z_max_mm": 28.15
+    },
+    "05b_keycap_center_cyan": {
+      "triangles": 7550,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0,
+      "z_max_mm": 28.58
+    },
+    "05c_keycap_right_white": {
+      "triangles": 5559,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0,
+      "z_max_mm": 28.15
+    },
+    "06_body_seated_charcoal": {
+      "triangles": 29668,
+      "non_manifold_edges": 0,
+      "watertight": true,
+      "z_min_mm": 0.0,
+      "z_max_mm": 45.88
+    }
+  }
+}

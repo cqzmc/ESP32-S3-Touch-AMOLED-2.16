@@ -1,0 +1,94 @@
+{
+  "version": "4.1.0",
+  "profile_tier": "High-Efficiency Fast-Print (0.24mm main + 0.20mm keycaps)",
+  "printer": "Bambu Lab X2D 0.4 nozzle",
+  "filament": "Bambu PLA Basic @BBL X2D 0.4 nozzle",
+  "kits": {
+    "AnnieBaby_v4.1_ALL_SinglePlate_Fast_X2D.3mf": {
+      "mode": "fast_tree_struct",
+      "layer_height_mm": 0.24,
+      "wall_loops": 3,
+      "infill": "10% cubic",
+      "parts": [
+        "01_head_shell_charcoal.stl",
+        "02_rear_cover_charcoal.stl",
+        "03_hair_crown_white.stl",
+        "04_headset_arch_cyan.stl",
+        "05a_keycap_left_orange.stl",
+        "05b_keycap_center_cyan.stl",
+        "05c_keycap_right_white.stl",
+        "06_body_seated_charcoal.stl"
+      ],
+      "estimated_filament_g": 97.18,
+      "estimated_seconds": 13111,
+      "estimated_time_hm": "3h 38m",
+      "support_toolpath_seconds": 1616.7,
+      "warning": "",
+      "verified_pass": true
+    },
+    "AnnieBaby_v4.1_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf": {
+      "mode": "fast_zero",
+      "layer_height_mm": 0.24,
+      "wall_loops": 3,
+      "infill": "10% cubic",
+      "parts": [
+        "01_head_shell_charcoal.stl",
+        "02_rear_cover_charcoal.stl",
+        "06_body_seated_charcoal.stl"
+      ],
+      "estimated_filament_g": 46.56,
+      "estimated_seconds": 4609,
+      "estimated_time_hm": "1h 16m",
+      "support_toolpath_seconds": 0,
+      "warning": "",
+      "verified_pass": true
+    },
+    "AnnieBaby_v4.1_P2_White_Hair_Light_Fast_X2D.3mf": {
+      "mode": "fast_hair_light",
+      "layer_height_mm": 0.24,
+      "wall_loops": 2,
+      "infill": "15% lightning",
+      "parts": [
+        "03_hair_crown_white.stl"
+      ],
+      "estimated_filament_g": 26.2,
+      "estimated_seconds": 4501,
+      "estimated_time_hm": "1h 15m",
+      "support_toolpath_seconds": 1011.2,
+      "warning": "",
+      "verified_pass": true
+    },
+    "AnnieBaby_v4.1_P3_Cyan_Headset_Fast_X2D.3mf": {
+      "mode": "fast_tree_struct",
+      "layer_height_mm": 0.24,
+      "wall_loops": 3,
+      "infill": "10% cubic",
+      "parts": [
+        "04_headset_arch_cyan.stl"
+      ],
+      "estimated_filament_g": 19.8,
+      "estimated_seconds": 3423,
+      "estimated_time_hm": "0h 57m",
+      "support_toolpath_seconds": 574.2,
+      "warning": "",
+      "verified_pass": true
+    },
+    "AnnieBaby_v4.1_P4_Keycaps_3pcs_0Sup_020_X2D.3mf": {
+      "mode": "fine_keycap_brim",
+      "layer_height_mm": 0.2,
+      "wall_loops": 3,
+      "infill": "15% cubic",
+      "parts": [
+        "05a_keycap_left_orange.stl",
+        "05b_keycap_center_cyan.stl",
+        "05c_keycap_right_white.stl"
+      ],
+      "estimated_filament_g": 3.14,
+      "estimated_seconds": 856,
+      "estimated_time_hm": "0h 14m",
+      "support_toolpath_seconds": 0,
+      "warning": "",
+      "verified_pass": true
+    }
+  }
+}

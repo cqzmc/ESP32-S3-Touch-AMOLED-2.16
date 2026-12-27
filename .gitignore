@@ -1,0 +1,56 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python & Local Environments
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.log
+
+# Slicer & CAD Intermediates
+*.gcode
+*.brep
+*.blend1
+/cad/reference/
+/output/.cache/
+/output/SHA256SUMS.txt
+
+# Third-party Waveshare reference CAD/PDF/DXF files remain local (not redistributed).
+/hardware/
+
+# Local non-enclosure development files remain safely on disk and excluded from this enclosure repo.
+/firmware/
+/server/
+/tools/
+/console.html
+/docs_zh.html
+/docs/ECS*.md
+/docs/ESP32-S3-AI*.md
+
+# Keep only curated release artifacts inside /output/.
+/output/*
+!/output/3MF/
+/output/3MF/*
+!/output/3MF/*.3mf
+!/output/STL/
+/output/STL/*
+!/output/STL/*.stl
+!/output/STEP/
+/output/STEP/*
+!/output/STEP/*.step
+!/output/previews/
+/output/previews/*
+!/output/previews/hero.png
+!/output/previews/concept_c_v4_4view.png
+!/output/previews/concept_c_v4_dualmode_hollow.png
+!/output/previews/concept_c_v4_sections.png
+!/output/previews/concept_c_v4_exploded.png
+!/output/previews/concept_c_v4_printbed.png
+!/output/verification/
+/output/verification/*
+!/output/verification/*.json
