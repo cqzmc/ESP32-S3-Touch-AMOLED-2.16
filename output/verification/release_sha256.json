@@ -1,5 +1,5 @@
 {
-  ".gitattributes": "7ebd9dc227ff9e92509fbe81b315e27c441d7f8d89f13bb7cc2e02388d64426b",
+  ".gitattributes": "8fadd7e1e5c3e811f5285c6eb7990cb6b71fcdda5abc4757c141c700a5b49ad9",
   ".github/workflows/cad.yml": "a35514d64b0f1dc1df3d0a92ef45180faaaf825423564c76b33d57c33143bbf5",
   ".github/workflows/release.yml": "ae86e56529982a92a3fdf60badc4a9bfb0ce8b83eb1fc886090581def1a95c1d",
   ".gitignore": "05ae6e6f2d8c872cbf86e88a219273285eed191e1455a3c3faaecbd34decf351",
@@ -17,7 +17,7 @@
   "cad/part_hair.py": "d6abc8f47b33d05f6c035cae2803f8740d95498756e7ccb3d8343824202dd94e",
   "cad/part_head.py": "d8803e70653bd6c05db5bdf8e6425d30b85ef1eefeafed6c7ff4ad5c94e2e4c2",
   "cad/part_headset.py": "2c5b279fea90d4cbee6074e3ca1c1af0e5b497729e96a15e4e24a5367f7a7330",
-  "cad/prepare_release.py": "a4d4618aa57be0a9336a89fe6c2709f12e6dbc82ea560e34393739fe5ab7e615",
+  "cad/prepare_release.py": "4c04607c9bb20faab09371d25ca0dbbcb2386da07aa2a35c27b287a68a57f46e",
   "cad/render_hero_blender.py": "c14357a5faff13bc00aefce96859c9f68e765d8f236316974681e48cfd7116a7",
   "cad/render_views.py": "c93c45593aeb8fa7a3cd43d295375c119b75e99a93f9248fe0999e2776df7773",
   "cad/requirements.txt": "3a2afb780c9920dae193132825c3be9ac8ba19c113d5eb6bc409ba50d5bfc186",

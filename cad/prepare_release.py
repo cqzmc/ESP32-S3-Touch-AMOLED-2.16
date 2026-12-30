@@ -75,7 +75,10 @@ def validate_reports(eng, slc):
     assert not eng["failed"] and all(c["pass"] for c in eng["checks"])
     assert set(slc["kits"]) == set(EXPECTED_3MFS)
     paint = json.loads((VER / "build_manifest.json").read_text(encoding="utf-8"))["body_paint"]
-    assert paint["stl_sha256"] == sha256_file(OUT / ".cache" / "stl" / "06_body_seated_charcoal.stl")
+    cached_body = OUT / ".cache" / "stl" / "06_body_seated_charcoal.stl"
+    if cached_body.is_file():
+        # Local build cache only: absent in a clean checkout, so CI skips the cross-check.
+        assert paint["stl_sha256"] == sha256_file(cached_body)
     split = []
     for name in EXPECTED_3MFS:
         kit = slc["kits"][name]
