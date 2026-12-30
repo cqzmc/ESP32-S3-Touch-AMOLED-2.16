@@ -1,8 +1,8 @@
-"""Photorealistic Golden-Hour Kawaii Blender 5.2 Cycles Hero Renderer for AnnieBaby Concept C v4.1.
+"""Photorealistic Golden-Hour Kawaii Blender 5.2 Cycles Hero Renderer for AnnieBaby Concept C v4.2.
 
 Renders a warm, sun-drenched Pop Mart / designer-toy style 16:9 (1600x900) desktop showcase
-(`output/previews/hero.png`) directly from the genuine v4.1 CadQuery + Blender CAD geometry:
-  - Light warm milk-cream body (`06`) on primary hero + pastel sky-mint body on no-hair Cyber-Bot twin.
+(`output/previews/hero.png`) directly from the genuine v4.2 CadQuery + Blender CAD geometry:
+  - Both units use the actual painted hoodie mesh from the print kit.
   - True deep glossy jet-black AMOLED screen with twinkling cyan eyes, rosy blush & happy curved smile.
   - Golden-hour directional morning sunbeams streaming through an oak window with dreamy backlit green/gold
     garden bokeh, warm honey-oak wood desk, and soft shallow-DOF peach succulent & warm ambient globe.
@@ -30,6 +30,8 @@ import math
 import sys
 from pathlib import Path
 import bpy
+import json
+import numpy as np
 from mathutils import Vector, Euler
 
 argv = sys.argv
@@ -41,12 +43,13 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
-scene.cycles.samples = 96
+scene.cycles.samples = 20
+scene.cycles.debug_use_compact_bvh = True
 scene.cycles.use_adaptive_sampling = True
-scene.cycles.adaptive_threshold = 0.015
+scene.cycles.adaptive_threshold = 0.035
 scene.cycles.sample_clamp_direct = 14.0
 scene.cycles.sample_clamp_indirect = 5.0
-scene.cycles.use_denoising = False
+scene.cycles.use_denoising = True
 if hasattr(scene.cycles, "use_auto_tile"):
     scene.cycles.use_auto_tile = True
     scene.cycles.tile_size = 512
@@ -60,13 +63,13 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.view_settings.view_transform = "AgX"
 try:
-    scene.view_settings.look = "AgX - Punchy"
+    scene.view_settings.look = "AgX - Medium High Contrast"
 except Exception:
     try:
         scene.view_settings.look = "AgX - High Contrast"
     except Exception:
         pass
-scene.view_settings.exposure = 0.38
+scene.view_settings.exposure = 0.05
 
 
 def make_pla_mat(name, rgba, roughness=0.36, specular=0.46, subsurf=0.0, coat=0.08):
@@ -214,11 +217,11 @@ def make_garden_sunshine_backdrop_mat():
 
 # Adorable Pop Mart Designer-Toy Color Palette (Silky Zero-Grain Matte-Satin PLA — Warm Cream & Pastel Sky Bodies!)
 mats = {
-    "visor_slate": make_pla_mat("PLA_SoftSlate", (0.12, 0.16, 0.23), roughness=0.34, specular=0.48, coat=0.14),
+    "visor_slate": make_pla_mat("PLA_SoftSlate", (0.055, 0.075, 0.112), roughness=0.34, specular=0.48, coat=0.14),
     "body_cream": make_pla_mat("PLA_WarmMilkCream", (0.97, 0.92, 0.84), roughness=0.34, specular=0.45, subsurf=0.0, coat=0.12),
-    "body_sky": make_pla_mat("PLA_PastelSkyMint", (0.68, 0.89, 0.96), roughness=0.34, specular=0.45, subsurf=0.0, coat=0.12),
+    "graphic": make_pla_mat("PLA_Graphite", (0.046, 0.062, 0.089), roughness=0.43),
     "hair_white": make_pla_mat("PLA_SnowVinylHair", (0.98, 0.96, 0.93), roughness=0.34, specular=0.42, subsurf=0.0, coat=0.10),
-    "cyan": make_pla_mat("PLA_MacaronCyan", (0.07, 0.65, 0.82), roughness=0.28, specular=0.55, coat=0.20),
+    "cyan": make_pla_mat("PLA_MacaronCyan", (0.032, 0.46, 0.65), roughness=0.28, specular=0.55, coat=0.20),
     "orange": make_pla_mat("PLA_TangerineCoral", (0.97, 0.34, 0.11), roughness=0.30, specular=0.52, coat=0.18),
     "key_white": make_pla_mat("PLA_PureKeyWhite", (0.97, 0.97, 0.98), roughness=0.30, specular=0.50, coat=0.14),
     "screen": make_glass_screen_mat(),
@@ -252,11 +255,33 @@ def import_part(stl_path, name, mat_key, smooth=True):
     return obj
 
 
-def spawn_unit(prefix, loc_xyz, rot_z_deg, body_mat_key, include_hair=True, happy_wink=False):
+def painted_hoodie():
+    # Keep the facet order. The generic STL importer may coalesce facets.
+    tri = np.fromfile(mesh_dir / "06_body_seated_charcoal.stl", offset=84,
+                      dtype=[("n","<3f4"),("v","<9f4"),("attr","<u2")])["v"]
+    v, f = np.unique(tri.reshape(-1, 3), axis=0, return_inverse=True)
+    mesh = bpy.data.meshes.new("Hoodie")
+    mesh.from_pydata(v.tolist(), [], f.reshape(-1,3).tolist())
+    for key in ("graphic", "body_cream", "cyan"):
+        mesh.materials.append(mats[key])
+    colors = {"charcoal":0, "white":1, "cyan":2}
+    runs = json.loads((mesh_dir / "paint.json").read_text())
+    mesh.polygons.foreach_set("material_index", np.array([colors[k] for k,n in runs for _ in range(n)], dtype=np.int32))
+    for face in mesh.polygons:
+        face.use_smooth = True
+    mesh.update()
+    obj = bpy.data.objects.new("Hoodie", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.modifiers.new("EdgeSplit", "EDGE_SPLIT").split_angle = math.radians(38)
+    return obj
+
+
+def spawn_unit(prefix, loc_xyz, rot_z_deg, include_hair=True, happy_wink=False):
     root = bpy.data.objects.new(f"{prefix}_root", None)
     bpy.context.collection.objects.link(root)
     root.location = Vector(loc_xyz)
     root.rotation_euler = Euler((0.0, 0.0, math.radians(rot_z_deg)), "XYZ")
+    painted_hoodie().parent = root
 
     part_mat_map = {
         "01_head_shell_charcoal": "visor_slate",
@@ -265,7 +290,8 @@ def spawn_unit(prefix, loc_xyz, rot_z_deg, body_mat_key, include_hair=True, happ
         "05a_keycap_left_orange": "orange",
         "05b_keycap_center_cyan": "cyan",
         "05c_keycap_right_white": "key_white",
-        "06_body_seated_charcoal": body_mat_key,
+        "07a_shoe_sole_left_cyan": "cyan",
+        "07b_shoe_sole_right_cyan": "cyan",
         "screen_glass": "screen",
         "eye_left": "eye_cyan",
         "spark_left": "eye_spark",
@@ -420,8 +446,8 @@ def build_sunlit_window_and_bokeh():
 
 
 # 1. Dynamic Hero-and-Companion Composition with Generous Framing Margin!
-spawn_unit("Hero_WithHair", (-42.0, -18.0, 0.0), rot_z_deg=20.0, body_mat_key="body_cream", include_hair=True, happy_wink=False)
-spawn_unit("Twin_CyberBot", ( 48.0,  16.0, 0.0), rot_z_deg=-19.0, body_mat_key="body_sky", include_hair=False, happy_wink=True)
+spawn_unit("Hero_WithHair", (-42.0, -18.0, 0.0), rot_z_deg=20.0, include_hair=True, happy_wink=False)
+spawn_unit("Twin_CyberBot", ( 48.0,  16.0, 0.0), rot_z_deg=-19.0, include_hair=False, happy_wink=True)
 
 # 2. Sunlit Desktop Props + Golden Garden Window Bokeh (framed cleanly inside 16:9 edges!)
 build_cute_succulent_pot((-148.0, 42.0, 0.0))
@@ -470,11 +496,11 @@ def add_area_light(name, loc, target, energy, color, size_x, size_y=None):
 
 
 # Warm front-left key bounce (sculpts cream hoodie sleeves, snow bangs & cyan ear-cups brightly!)
-add_area_light("Warm_Key_Bounce", (-235.0, -180.0, 190.0), (-15.0, -10.0, 52.0), energy=195000.0, color=(1.00, 0.94, 0.84), size_x=150.0, size_y=130.0)
+add_area_light("Warm_Key_Bounce", (-235.0, -180.0, 190.0), (-15.0, -10.0, 52.0), energy=685000.0, color=(1.00, 0.94, 0.84), size_x=150.0, size_y=130.0)
 # Soft pastel sky fill from far right-high (keeps shadows airy & cute without screen glare)
-add_area_light("Pastel_Sky_Fill", (275.0, -55.0, 180.0), (40.0, 10.0, 52.0), energy=95000.0, color=(0.80, 0.92, 1.00), size_x=180.0, size_y=140.0)
+add_area_light("Pastel_Sky_Fill", (275.0, -55.0, 180.0), (40.0, 10.0, 52.0), energy=320000.0, color=(0.80, 0.92, 1.00), size_x=180.0, size_y=140.0)
 # Golden hair backlight rim from window direction (gives silky Pop Mart vinyl halo on white hair & keycaps!)
-add_area_light("Window_Hair_Rim", (-60.0, 180.0, 165.0), (0.0, 0.0, 68.0), energy=125000.0, color=(1.00, 0.90, 0.72), size_x=220.0, size_y=120.0)
+add_area_light("Window_Hair_Rim", (-60.0, 180.0, 165.0), (0.0, 0.0, 68.0), energy=260000.0, color=(1.00, 0.90, 0.72), size_x=220.0, size_y=120.0)
 
 # 5. Balanced 60mm Portrait DSLR Lens (mm-scaled f/0.0055 -> TRUE real-life shallow DSLR creamy bokeh!)
 cam_data = bpy.data.cameras.new("HeroCam")
@@ -495,7 +521,37 @@ cam_obj.rotation_euler = (cam_tgt - cam_pos).to_track_quat("-Z", "Y").to_euler()
 
 scene.render.filepath = str(out_png)
 bpy.ops.render.render(write_still=True)
+if not out_png.is_file():
+    raise RuntimeError("Missing Cycles render")
 print(f"[HERO] Rendered golden-hour kawaii hero banner to {out_png}", flush=True)
+
+# Studio portrait using exactly the same geometry and paint without props.
+for obj in list(scene.objects):
+    parent = obj
+    while parent.parent:
+        parent = parent.parent
+    if obj != cam_obj and parent.name != "Hero_WithHair_root":
+        obj.hide_render = True
+root = bpy.data.objects["Hero_WithHair_root"]
+root.location = (0, 0, 0)
+root.rotation_euler.z = math.radians(22)
+bpy.ops.mesh.primitive_plane_add(size=3500, location=(0, 0, -.03))
+bpy.context.object.data.materials.append(make_pla_mat("Studio", (.64,.623,.599), .82, coat=0))
+bg.inputs["Color"].default_value = (.85,.89,1,1)
+bg.inputs["Strength"].default_value = .37
+add_area_light("Softbox", (-180,-210,292), (0,0,53), 1850000, (1,.91,.79), 190)
+add_area_light("Reflector", (165,-105,170), (0,0,53), 430000, (.72,.87,1), 160)
+add_area_light("Edge", (36,158,218), (0,0,53), 940000, (1,.955,.86), 147)
+cam_data.type = "ORTHO"
+cam_data.ortho_scale = 138
+cam_data.dof.use_dof = False
+cam_obj.location = Vector((0, -525, 140))
+cam_obj.rotation_euler = (Vector((0,0,59)) - cam_obj.location).to_track_quat("-Z","Y").to_euler()
+scene.view_settings.exposure = -.56
+scene.render.resolution_x = 920
+scene.render.resolution_y = 1140
+scene.render.filepath = str(out_png.with_name("hoodie.png"))
+bpy.ops.render.render(write_still=True)
 '''
 
 
@@ -552,13 +608,21 @@ def main():
         ln = np.linalg.norm(nrm, axis=1, keepdims=True)
         arr["n"] = np.where(ln > 1e-8, nrm / np.maximum(ln, 1e-8), 0.0).astype(np.float32)
         with dst.open("wb") as f:
-            f.write(b"AnnieBaby v4.1 World Hair".ljust(80, b"\x00"))
+            f.write(b"AnnieBaby v4.2 World Hair".ljust(80, b"\x00"))
             f.write(struct.pack("<I", n))
             f.write(arr.tobytes())
 
     with tempfile.TemporaryDirectory(prefix="anniebaby_hero_") as td:
         tmp = Path(td)
+        import json, shutil, hashlib
+        paint = json.loads((ROOT / "output/verification/build_manifest.json").read_text("utf-8"))["body_paint"]
+        body = ROOT / "output/.cache/stl/06_body_seated_charcoal.stl"
+        assert hashlib.sha256(body.read_bytes()).hexdigest() == paint["stl_sha256"]
+        shutil.copyfile(body, tmp / body.name)
+        (tmp / "paint.json").write_text(json.dumps(paint["face_runs"]))
         for name, shp in assembled_world.items():
+            if name == body.stem:
+                continue
             cq.exporters.export(shp, str(tmp / f"{name}.stl"), tolerance=0.04, angularTolerance=0.12)
         for name, shp in (
             ("screen_glass", screen_glass),
@@ -576,12 +640,12 @@ def main():
 
         script_path = tmp / "blender_hero.py"
         script_path.write_text(BLENDER_SCRIPT, encoding="utf-8")
-        out_png = OUT_PREV / "hero.png"
+        out_png = tmp / "hero.png"
         cmd = [
             str(BLENDER_EXE),
             "--background",
             "--factory-startup",
-            "--threads", "8",
+            "--threads", "4",
             "--python-exit-code", "1",
             "--python", str(script_path),
             "--",
@@ -590,9 +654,16 @@ def main():
         ]
         print("Rendering 1600x900 golden-hour kawaii Cycles hero banner in Blender 5.2...", flush=True)
         res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-        if res.returncode != 0:
+        if res.returncode != 0 or "out of memory" in res.stdout.lower() or "Error:" in res.stdout:
             print(res.stdout[-3000:], flush=True)
             raise RuntimeError("Blender hero render failed!")
+        from PIL import Image, ImageStat
+        for name in ("hero.png", "hoodie.png"):
+            with Image.open(tmp / name) as image:
+                if ImageStat.Stat(image.convert("L")).mean[0] < 40:
+                    raise RuntimeError(f"Underexposed or incomplete render: {name}")
+        for name in ("hero.png", "hoodie.png"):
+            shutil.copyfile(tmp / name, OUT_PREV / name)
         for line in res.stdout.splitlines():
             if "[HERO]" in line or "Time:" in line:
                 print(" ", line, flush=True)

@@ -1,4 +1,5 @@
-cadquery>=2.5
+cadquery>=2.8
+scipy>=1.12
 numpy>=2.0
 vtk>=9.3
 Pillow>=10.0

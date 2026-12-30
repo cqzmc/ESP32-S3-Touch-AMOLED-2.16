@@ -11,7 +11,10 @@ import vtk
 from PIL import Image, ImageDraw
 from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 from common import PARAMS, head_to_world, make_factory_device_dummy, rrect_extrude_y, box_xyz
-from build_all import build_all_parts, PART_COLOR_KEY
+from build_all import build_all_parts, PART_COLOR_KEY, BODY, SOLES
+from part_body import build_panel
+from check_hoodie import plug_bend
+from hoodie import SOLE_JOINT, build_boot_tenon_local, build_shoe_sole_local, _BOOT_ROWS, _ellipses
 
 ROOT = Path(__file__).resolve().parents[1]
 PREV_DIR = ROOT / "output" / "previews"
@@ -42,7 +45,7 @@ def poly_from_cq(shape):
     vp = vtk.vtkPoints()
     vp.SetData(numpy_to_vtk(points, deep=True))
     vc = vtk.vtkCellArray()
-    vc.SetCells(len(indices), numpy_to_vtkIdTypeArray(cells, deep=True))
+    vc.ImportLegacyFormat(numpy_to_vtkIdTypeArray(cells, deep=True))
     poly = vtk.vtkPolyData()
     poly.SetPoints(vp)
     poly.SetPolys(vc)
@@ -173,7 +176,15 @@ def main():
     eye_r = head_to_world(rrect_extrude_y(7.5, 12.5, 3.6, -0.20, 0.25, cx=9.0, cz=1.0))
 
     # Build VTK polydata dictionary for all 8 world pieces
-    world_polys = {name: poly_from_cq(shp) for name, shp in assembled_world.items()}
+    world_polys = {name: poly_from_cq(shp) for name, shp in assembled_world.items() if name != BODY}
+    panel = build_panel()
+    body_parts = {}
+    for color in ("charcoal", "white", "cyan"):
+        key = f"{BODY}_{color}"
+        faces = [f for f in panel.shape.Faces() if panel.colors.get(f, "charcoal") == color]
+        body_parts[key] = poly_from_cq(cq.Compound.makeCompound(faces))
+        PART_COLOR_KEY[key] = color
+    world_polys.update(body_parts)
     world_polys["03_hair_crown_white"] = poly_from_stl(hair_local_stl, transform=_head_to_world_vtk_transform())
 
     items = [
@@ -193,10 +204,10 @@ def main():
     render_scene(items_screen, p4, camera=(255, -15, 66), focus=(0, 6, 60))
     make_contact_sheet(
         [
-            (p1, "v4.2 X2D CALIBRATED: FRONT 3/4 (WITH HAIR)"),
-            (p2, "v4.2 X2D CALIBRATED: FRONT VIEW (TIGHT FIT + CURVED DECK)"),
-            (p3, "v4.2 X2D CALIBRATED: REAR 3/4 (WIDE BASE + OPEN USB-C ARCH)"),
-            (p4, "v4.2 X2D CALIBRATED: RIGHT SIDE (CLOSED SHIELD NECK + 360 CUP)"),
+            (p1, "v4.2   /   HOODIE   /   FRONT 3/4 (WITH HAIR)"),
+            (p2, "v4.2   /   HOODIE   /   FRONT VIEW (TIGHT FIT + CURVED DECK)"),
+            (p3, "v4.2   /   HOODIE   /   REAR 3/4 (WIDE BASE + OPEN USB-C ARCH)"),
+            (p4, "v4.2   /   HOODIE   /   RIGHT SIDE (CLOSED SHIELD NECK + 360 CUP)"),
         ],
         PREV_DIR / "concept_c_v4_4view.png",
         grid=(2, 2),
@@ -204,14 +215,15 @@ def main():
 
     # Dual-Mode Hero Comparison Sheet (With Hair Anime Pet vs Sleek No-Hair Cyber-Bot + Top-Down Hollow Neck Proof!)
     items_no_hair = [it for it in items_screen if it[0] is not world_polys["03_hair_crown_white"]]
-    body_only = [(world_polys["06_body_seated_charcoal"], COLORS["charcoal"], 1.0, 42)]
+    body_only = [(poly, COLORS[PART_COLOR_KEY[name]], 1.0, 42) for name, poly in body_parts.items()]
+    body_only.extend((world_polys[s], COLORS["cyan"], 1.0, 42) for s in SOLES)
     dm1, dm2 = PREV_DIR / "_tmp_dm1.png", PREV_DIR / "_tmp_dm2.png"
     render_scene(items_no_hair, dm1, camera=(135, -205, 105), focus=(0, 2, 58))
     render_scene(body_only, dm2, camera=(0, -35, 165), focus=(0, 2, 20), up=(0, 1, 0))
     make_contact_sheet(
         [
             (dm1, "MODE B: NO-HAIR CYBER-BOT (DETACHABLE HAIR OFF)"),
-            (dm2, "06 BODY TOP-DOWN: WIDE-OPEN HOLLOW USB-C TUNNEL!"),
+            (dm2, "06 HOODIE    /    15.2 x 10.2 mm USB-C BORE"),
         ],
         PREV_DIR / "concept_c_v4_dualmode_hollow.png",
         grid=(2, 1),
@@ -227,25 +239,33 @@ def main():
     cut_yz.append((clip_poly_plane(world_polys["03_hair_crown_white"], (0, 0, 0), (-1, 0, 0)), COLORS["white"], 1.0, 70))
     cut_yz.append((poly_from_cq(dev_world.cut(cut_box)), (0.92, 0.93, 0.95), 1.0, 42))
 
+    # Same connector envelope and rear bend as the engineering checks.
+    y_usb = PARAMS["device"]["usbc_y_from_front"]
+    plug = head_to_world(box_xyz(-6.2, 6.2, y_usb-3.4, y_usb+3.4, -51, -23.1))
+    cord, _ = plug_bend()
+    for part in (cord, plug):
+        cut_yz.append((poly_from_cq(part.cut(cut_box)), (1., .49, .12), 1.0, 42))
+
     cut_top = box_xyz(-95.0, 95.0, -85.0, 85.0, 70.0, 160.0)
     cut_xy = [
         (poly_from_cq(shp.cut(cut_top)), COLORS[PART_COLOR_KEY[n]], 1.0, 42)
         for n, shp in assembled_world.items()
-        if shp.cut(cut_top).Volume() > 0.1
+        if n != BODY and n not in SOLES and shp.cut(cut_top).Volume() > 0.1
     ]
     cut_xy.append((clip_poly_plane(world_polys["03_hair_crown_white"], (0, 0, 70), (0, 0, -1)), COLORS["white"], 1.0, 70))
     cut_xy.append((poly_from_cq(dev_world.cut(cut_top)), (0.92, 0.93, 0.95), 1.0, 42))
+    cut_xy.extend(body_only)
 
     ps1, ps2 = PREV_DIR / "_tmp_syz.png", PREV_DIR / "_tmp_sxy.png"
     render_scene(cut_yz, ps1, camera=(240, -45, 68), focus=(0, 4, 60))
     render_scene(cut_xy, ps2, camera=(15, -90, 225), focus=(0, 4, 58), up=(0, 1, 0))
     make_contact_sheet(
-        [(ps1, "MID-SAGITTAL CUT (X=0): CONTINUOUS HOLLOW USB-C TUNNEL"), (ps2, "HORIZONTAL CUT: FULL 360 CUPS / SPK / BACK HAIR")],
+        [(ps1, "USB-C    /    12.4 x 6.8 mm PLUG    /    4 mm CORD    /    R12"), (ps2, "HORIZONTAL SECTION    /    DEVICE AND HEADSET")],
         PREV_DIR / "concept_c_v4_sections.png",
         grid=(2, 1),
     )
 
-    # 6-Module Exploded Assembly
+    # 7-Module Exploded Assembly (including detached cyan shoe soles!)
     exp_offsets = {
         "01_head_shell_charcoal": (0, 0, 18),
         "02_rear_cover_charcoal": (0, 56, 18),
@@ -255,7 +275,11 @@ def main():
         "05b_keycap_center_cyan": (0, 0, 118),
         "05c_keycap_right_white": (10, 0, 114),
         "06_body_seated_charcoal": (0, 0, -20),
+        "07a_shoe_sole_left_cyan": (-16, -24, -12),
+        "07b_shoe_sole_right_cyan": (26, -12, -14),
     }
+    for key in body_parts:
+        exp_offsets[key] = exp_offsets[BODY]
     exp_items = [
         (translate_poly(world_polys[n], exp_offsets[n]), COLORS[PART_COLOR_KEY[n]], 1.0, 70 if "hair" in n else 42)
         for n in world_polys
@@ -263,26 +287,58 @@ def main():
     exp_items.append((poly_from_cq(dev_world.translate(cq.Vector(0, 26, 18))), (0.90, 0.91, 0.93), 1.0, 42))
     render_scene(exp_items, PREV_DIR / "concept_c_v4_exploded.png", camera=(205, -280, 175), focus=(0, 5, 72), size=(1400, 1000))
 
-    # Print-bed layout sheet (all 6 modules / 8 pieces!)
-    bed_polys = {n: poly_from_cq(s) for n, s in print_ready.items()}
+    # Print-bed layout sheet (all 7 modules / 10 pieces!)
+    bed_polys = {n: poly_from_cq(s) for n, s in print_ready.items() if n != BODY}
+    bed_polys.update(body_parts)
     bed_polys["03_hair_crown_white"] = poly_from_stl(hair_print_stl)
     bed_positions = {
         "01_head_shell_charcoal": (-78, 46, 0),
         "02_rear_cover_charcoal": (-8, 46, 0),
         "06_body_seated_charcoal": (62, 46, 0),
+        "07a_shoe_sole_left_cyan": (110, 58, 0),
+        "07b_shoe_sole_right_cyan": (110, 34, 0),
         "03_hair_crown_white": (-62, -40, 0),
         "04_headset_arch_cyan": (34, -40, 0),
-        "05a_keycap_left_orange": (92, -24, 0),
-        "05b_keycap_center_cyan": (92, -40, 0),
-        "05c_keycap_right_white": (92, -56, 0),
+        "05a_keycap_left_orange": (98, -18, 0),
+        "05b_keycap_center_cyan": (98, -40, 0),
+        "05c_keycap_right_white": (98, -62, 0),
     }
+    for key in body_parts:
+        bed_positions[key] = bed_positions[BODY]
     bed_items = [
         (translate_poly(bed_polys[n], bed_positions[n]), COLORS[PART_COLOR_KEY[n]], 1.0, 70 if "hair" in n else 42)
         for n in bed_polys
     ]
-    render_scene(bed_items, PREV_DIR / "concept_c_v4_printbed.png", camera=(25, -230, 225), focus=(12, 4, 20), size=(1400, 900))
+    render_scene(bed_items, PREV_DIR / "concept_c_v4_printbed.png", camera=(25, -230, 225), focus=(16, 4, 20), size=(1400, 900))
 
-    for p in (p1, p2, p3, p4, ps1, ps2, dm1, dm2):
+    # Hidden drop-in tapered keyhole dovetail shoe-sole joint close-up inspection sheet
+    boot_local = _ellipses([(z, 0, 0, x, y) for z, x, y in _BOOT_ROWS]).cut(
+        box_xyz(-20, 20, -20, 20, SOLE_JOINT["z_boot_face"], 20)
+    ).fuse(build_boot_tenon_local()).clean()
+    sole_local = build_shoe_sole_local(with_pocket=True)
+    sj1, sj2, sj3, sj4 = [PREV_DIR / f"_tmp_sj{i}.png" for i in range(4)]
+    render_scene([(poly_from_cq(boot_local), COLORS["charcoal"], 1.0, 42)], sj1,
+                 camera=(24, -18, 22), focus=(0, 0, 2.5), up=(0, 1, 0), size=(700, 700))
+    render_scene([(poly_from_cq(sole_local), COLORS["cyan"], 1.0, 42)], sj2,
+                 camera=(16, -12, -26), focus=(0, 0, 5.5), up=(0, 1, 0), size=(700, 700))
+    cut_y_sj = box_xyz(-20, 20, SOLE_JOINT["rib_y_mid"], 20, -20, 20)
+    render_scene([
+        (poly_from_cq(boot_local.cut(cut_y_sj)), COLORS["charcoal"], 1.0, 42),
+        (poly_from_cq(sole_local.cut(cut_y_sj)), COLORS["cyan"], 1.0, 42),
+    ], sj3, camera=(0, 35, 5.0), focus=(0, SOLE_JOINT["rib_y_mid"], 4.5), up=(0, 0, 1), size=(700, 700))
+    cut_x_sj = box_xyz(0.0, 20, -20, 20, -20, 20)
+    render_scene([
+        (poly_from_cq(boot_local.cut(cut_x_sj)), COLORS["charcoal"], 1.0, 42),
+        (poly_from_cq(sole_local.cut(cut_x_sj)), COLORS["cyan"], 1.0, 42),
+    ], sj4, camera=(38, 0, 4.5), focus=(0, 0, 3.5), up=(0, 1, 0), size=(700, 700))
+    make_contact_sheet([
+        (sj1, "06 BOOT    /    SELF-SUPPORTING DOVETAIL TENON"),
+        (sj2, "07a/b SOLE    /    HIDDEN KEYHOLE POCKET (FLAT BED)"),
+        (sj3, "XZ SECTION    /    45° DOVETAIL INTERLOCK & DETENT"),
+        (sj4, "YZ SECTION    /    42° RAMP, FLUSH SEAM & +0.15mm GAP"),
+    ], PREV_DIR / "concept_c_v4_sole_joint.png", grid=(2, 2))
+
+    for p in (p1, p2, p3, p4, ps1, ps2, dm1, dm2, sj1, sj2, sj3, sj4):
         if p.exists():
             p.unlink()
     print("v4.2 renders saved to", PREV_DIR, flush=True)

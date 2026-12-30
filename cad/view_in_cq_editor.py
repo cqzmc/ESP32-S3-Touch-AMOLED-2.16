@@ -1,6 +1,6 @@
-"""Open AnnieBaby Concept C v3.0 assembly in CQ-Editor (press F5 to run).
+"""Open AnnieBaby Concept C v4.2 assembly in CQ-Editor (press F5 to run).
 
-Shows all 7 CadQuery B-Rep mechanical parts + the Blender 5.2 sculpted soft-vinyl hair wig!
+Shows all 9 CadQuery B-Rep mechanical parts (including split cyan shoe soles) + the Blender 5.2 sculpted soft-vinyl hair wig!
 """
 import sys
 from pathlib import Path

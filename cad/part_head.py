@@ -15,6 +15,7 @@ Upgrades from v2.3 -> v3.0:
         and pure vertical stems hovering 0.20 mm above Waveshare's BOOT / PWR / KEY buttons!
       * Printable individually in Orange + Cyan + White (exact Concept C colorway!) or all 1 color!
 """
+import math
 import cadquery as cq
 from common import (
     PARAMS,
@@ -22,6 +23,7 @@ from common import (
     rrect_extrude_z,
     rrect_loft_y,
     rrect_loft_z,
+    stadium_extrude_x,
     stadium_extrude_z,
     teardrop_extrude_x,
     shield_neck_prism_z,
@@ -104,30 +106,58 @@ def build_head_shell():
     shell = shell.cut(visor_cut).cut(visor_chamfer)
 
     # 5. Stepped rear cover pocket (50.8 x 50.8 mm, R7.2 — plush concentric corners, full 5.08 mm corner wall!)
-    #    + Top hook tongue slot + Side in-plane XY living-spring detent pockets (0.00 mm3 static interference, 0 hardware, 0 support!)
+    #    + 3-SIDE XY LIVING-SPRING DETENT POCKETS (LEFT + RIGHT + TOP! Dead-flush 0.02 mm axial lock, 0 hardware, 0 support!)
+    #    + Bottom open finger-pull entry bevel (100% 0-support, preserves 4.0 mm solid closed neck rear bridge!)
     cover_pocket = rrect_extrude_y(COVER_POCKET_W, COVER_POCKET_W, COVER_POCKET_R, Y_COVER_STEP, Y_SHELL_BACK - Y_COVER_STEP + 2.0)
     shell = shell.cut(cover_pocket)
 
-    top_slot = box_xyz(-9.8, 9.8, Y_COVER_STEP - 2.6, Y_COVER_STEP + 0.5, CAV_H / 2.0 + 0.55, CAV_H / 2.0 + 2.35)
-    shell = shell.cut(top_slot)
-
-    # Tight, high-retention side detent pockets for 02_rear_cover's L=14 mm XY living-spring latches!
-    # Rear locking shoulder at Y=27.55 matches barb crest Y=27.45 (0.10 mm tight axial lock -> cover snaps DEAD FLUSH!)
-    # 45° self-supporting roof along +Y -> 100% 0-support!
+    # 5a. Tight LEFT & RIGHT side detent pockets for 02_rear_cover's L=15 mm, t=1.85 mm XY living-spring latches!
+    #     Rear locking shoulder at Y = 27.25 mm matches barb crest Y = 27.23 mm (0.02 mm dead-flush, zero rattle!)
+    #     45° self-supporting roof along +Y -> 100% 0-support!
+    px_wall = COVER_POCKET_W / 2.0  # 25.40 mm
     for sx in (-1, 1):
-        px_wall = COVER_POCKET_W / 2.0  # 25.40 mm
-        p_det = cq.Plane(origin=(0.0, Y_COVER_STEP, -17.3), xDir=(1, 0, 0), normal=(0, 0, 1))
+        p_det = cq.Plane(origin=(0.0, Y_COVER_STEP, -14.0), xDir=(1, 0, 0), normal=(0, 0, 1))
         det_pocket = (
             cq.Workplane(p_det)
-            .moveTo(sx * (px_wall - 0.1), 0.25)
-            .lineTo(sx * (px_wall + 1.10), 0.25)
-            .lineTo(sx * (px_wall + 1.10), 1.95)   # Y = 27.35 mm -> tightly locks 02 barb (Y_max = 27.25) flush!
+            .moveTo(sx * (px_wall - 0.1), 0.20)
+            .lineTo(sx * (px_wall + 1.20), 0.20)
+            .lineTo(sx * (px_wall + 1.20), 1.85)   # Y = 27.25 mm -> tightly locks 02 side barb flush!
             .lineTo(sx * (px_wall - 0.1), 3.15)    # 45° self-supporting roof along +Y (Y = 28.55 mm)
             .close()
-            .extrude(5.8)  # Z in [-17.3, -11.5]
+            .extrude(6.5)  # Z in [-14.0, -7.5]
             .val()
         )
         shell = shell.cut(det_pocket)
+
+    # 5b. NEW TOP (+Z) CENTER DETENT POCKET for 02_rear_cover's 3rd XY living-spring latch (X in [-3.2, +3.2])!
+    #     Stays strictly above btn_slot (Z <= 24.62) inside solid top rim (Z in [25.40, 27.80]), 45° roof along +Y -> 0-support!
+    p_top_det = cq.Plane(origin=(-3.2, Y_COVER_STEP, 0.0), xDir=(0, 1, 0), normal=(1, 0, 0))
+    top_det_pocket = (
+        cq.Workplane(p_top_det)
+        .moveTo(0.20, px_wall - 0.1)
+        .lineTo(0.20, px_wall + 1.15)              # Z = 26.55 mm (leaves 1.25 mm = 3 solid walls to OUT_H/2=27.80!)
+        .lineTo(1.85, px_wall + 1.15)              # Y = 27.25 mm -> dead-flush axial lock!
+        .lineTo(3.10, px_wall - 0.1)               # 45° self-supporting roof along +Y (Y = 28.50 mm)
+        .close()
+        .extrude(6.4)  # X in [-3.2, +3.2]
+        .val()
+    )
+    shell = shell.cut(top_det_pocket)
+
+    # 5c. Bottom Center Open Finger-Pull Entry Scoop (16 mm wide along X, 45° self-supporting along +Y -> 0-support!)
+    #     Relieves the rear-most 1.4 mm lip of the bottom rim (Z in [-26.8, -25.4], Y in [27.0, 28.4]) so a fingertip
+    #     reaches effortlessly into 02_rear_cover's open bottom U-notch while keeping the closed neck bridge 4.2 mm solid!
+    p_scoop = cq.Plane(origin=(-8.0, Y_SHELL_BACK + 0.2, -px_wall), xDir=(0, 1, 0), normal=(1, 0, 0))
+    scoop = (
+        cq.Workplane(p_scoop)
+        .moveTo(0.0, 0.2)
+        .lineTo(0.0, -1.4)
+        .lineTo(-1.6, 0.2)   # 45° ramp from Y=27.0 up to Y=28.6 along +Y -> 0-support!
+        .close()
+        .extrude(16.0)
+        .val()
+    )
+    shell = shell.cut(scoop)
 
     # 6. TOP 3 precision 45° Gothic actuator bores for independent keycaps (Ø4.8 stem / Ø5.2 foot -> 5.45 mm tight guide!)
     by = KC["y_center"]  # 9.60 mm
@@ -137,25 +167,31 @@ def build_head_shell():
         roof_k = cq.Workplane(p_k).moveTo(-2.725, 0.0).lineTo(2.725, 0.0).lineTo(0.0, 2.725).close().extrude(7.0).val()
         shell = shell.cut(slot_main).cut(roof_k)
 
-    # 7. RIGHT (+X) Speaker Acoustic Window (45° peaked roof along +Y -> 0 support!)
-    spk_p = cq.Plane(origin=(CAV_W / 2.0 - 1.0, 15.0, 0.0), xDir=(0, 1, 0), normal=(1, 0, 0))
-    spk_win = (
-        cq.Workplane(spk_p)
-        .moveTo(-4.0, -6.5).lineTo(3.5, -6.5).lineTo(9.0, 0.0).lineTo(3.5, 6.5).lineTo(-4.0, 6.5)
-        .close().extrude(10.0).val()
-    )
-    shell = shell.cut(spk_win)
+    # 7. RIGHT (+X) Factory-Matched 6-Slot Waveform Speaker Acoustic Grille (100% 0-support!)
+    #    Matches Waveshare DXF exactly (Y=15.65 mm, Z=+5/+3/+1/-1/-3/-5 mm, 1.15 mm slot height -> 0.85 mm solid ribs;
+    #    during front-down print, slots run vertically with tiny 0.575 mm semicircular top arches -> 0 overhang!)
+    spk_y = D["speaker_y_center"]
+    spk_h = D.get("speaker_slot_h_z", 1.15)
+    spk_slots = D.get("speaker_slots_zy", [(5.0, 2.4), (3.0, 5.4), (1.0, 7.9), (-1.0, 3.9), (-3.0, 5.9), (-5.0, 2.4)])
+    for sz, sy_len in spk_slots:
+        slot = stadium_extrude_x(sy_len, spk_h, CAV_W / 2.0 - 1.0, 10.0, cy=spk_y, cz=sz)
+        shell = shell.cut(slot)
 
-    # 8. LEFT (-X) MicroSD (TF) Card Slot (45° roof along +Y -> 0 support!)
+    # 8. LEFT (-X) MicroSD (TF) Card Slot — DXF-Calibrated Centered at Z = +0.50 mm (45° roof along +Y -> 0 support!)
+    #    Factory TF slot is 12.5 x 2.0 mm at Y=8.30, Z=+0.50 -> 14.4 x 3.5 mm cutout gives crisp ±0.95 mm symmetric margin!
     tf_p = cq.Plane(origin=(-OUT_W / 2.0 - 1.0, D["tf_y_from_front"], D["tf_z_center"]), xDir=(0, 1, 0), normal=(1, 0, 0))
+    tf_half_z = 7.2
+    tf_half_y = 1.75
     tf_cut = (
         cq.Workplane(tf_p)
-        .moveTo(-1.9, -7.8).lineTo(1.9, -7.8).lineTo(1.9, 7.8).lineTo(-1.9, 7.8)
+        .moveTo(-tf_half_y, -tf_half_z).lineTo(tf_half_y, -tf_half_z)
+        .lineTo(tf_half_y, tf_half_z).lineTo(-tf_half_y, tf_half_z)
         .close().extrude(10.0).val()
     )
     tf_roof = (
         cq.Workplane(tf_p)
-        .moveTo(1.9, -7.8).lineTo(3.8, -5.9).lineTo(3.8, 5.9).lineTo(1.9, 7.8)
+        .moveTo(tf_half_y, -tf_half_z).lineTo(tf_half_y + 1.8, -(tf_half_z - 1.8))
+        .lineTo(tf_half_y + 1.8, (tf_half_z - 1.8)).lineTo(tf_half_y, tf_half_z)
         .close().extrude(10.0).val()
     )
     shell = shell.cut(tf_cut).cut(tf_roof)
@@ -172,12 +208,19 @@ def build_head_shell():
         )
         shell = shell.cut(td)
 
-    # 10. TIGHT REGISTRATION DIMPLES for Full 360° Studio Ear-Cups (Ø4.16 socket for Ø3.90 pin -> 0.13 mm/side zero wobble!)
+    # 10. HIGH-RETENTION SNAP-DETENT REGISTRATION SOCKETS for Full 360° Studio Ear-Cups
+    #     - Deep 2.40 mm socket (|X|=25.40..27.80, leaves 2.28 mm solid wall to cavity), tight Ø4.14 bore
+    #       (0.07 mm/side for Ø4.00 pin) + recessed opposing ±Z snap-detent pocket behind 0.80 mm outer rim (0-support!).
     for sx in (-1, 1):
         for pz in H["cup_pin_z_offsets"]:
-            pin_x0 = OUT_W / 2.0 - 1.60 if sx > 0 else -OUT_W / 2.0 - 0.5
-            dimple = teardrop_extrude_x(2.08, pin_x0, 2.10, cy=H["cup_pin_y"], cz=pz, point_dir="+y")
+            sz = 1.0 if pz > 0 else -1.0
+            pin_x0 = OUT_W / 2.0 - 2.40 if sx > 0 else -OUT_W / 2.0 - 0.5
+            dimple = teardrop_extrude_x(2.07, pin_x0, 2.90, cy=H["cup_pin_y"], cz=pz, point_dir="+y")
             shell = shell.cut(dimple)
+            # Inner opposing ±Z detent pocket (|X|=25.40..27.00, +0.24 mm outward Z, 45° +Y teardrop roof -> 0 overhang!)
+            det_x0 = (OUT_W / 2.0 - 2.40) if sx > 0 else -(OUT_W / 2.0 - 0.80)
+            det_pocket = teardrop_extrude_x(2.07, det_x0, 1.60, cy=H["cup_pin_y"], cz=pz + sz * 0.24, point_dir="+y")
+            shell = shell.cut(det_pocket)
 
     # 11. TIGHT HAIR TOP-GUIDE LOCATING SLOTS (4.00 mm wide for 3.76 mm hair ribs -> 0.12 mm/side snug slide-on!)
     for hx in (-17.5, 17.5):
@@ -204,14 +247,16 @@ def build_head_shell():
 
 
 def build_rear_cover():
-    """02: Quick-Release Charcoal Louvered Rear Cover with UNBREAKABLE XY-Plane Living-Spring Latches (0-support!).
+    """02: Quick-Release Charcoal Louvered Rear Cover with 3-SIDE XY Living-Spring Snap-Fit & Open Finger-Pull Cutout (0-support!).
 
-    v4.1 Batch-Production Reliability upgrade (P0-1):
-      - Replaces the short Z-axis bottom stubs (16.9% strain -> snap risk) with TWO L=12.0 mm, t=1.60 mm
-        living-spring cantilever arms printed 100% IN THE STRONG HORIZONTAL XY PLANE along left & right edges!
-      - Smooth 0.60 mm outward detent nubs engage 0.35 mm into 01_head_shell's side pocket detents with
-        0.0000 mm3 static interference and ONLY 0.92% elastic bending strain in continuous XY PLA Basic fibers
-        (Safety Factor > 2.2x -> survives 50+ tool-free open/close cycles cleanly!).
+    Real-print calibrated upgrades:
+      - 3-SIDE XY LIVING-SPRING LOCKING (LEFT + RIGHT + TOP): Replaces the passive top tongue with a 3rd XY-plane
+        cantilever snap latch centered at the top edge (`L=14.0 mm, t=1.75 mm, 0.90 mm lock, eps=1.21%`) and upgrades
+        left/right side latches (`L=15.0 mm, t=1.85 mm, 0.93 mm lock, eps=1.15%`, +41% stiffness, `0.02 mm` dead-flush
+        axial clearance!) -> crisp straight-in "click", zero wobble across all 3 sides!
+      - OPEN BOTTOM FINGER-PULL CUTOUT: Replaces the tiny blocked bottom chamfer with a wide `15.0 x 4.5 mm` open
+        rounded U-slot straight through the bottom edge of the cover (+ beveled inner finger hook), pairing with
+        01_head_shell's rear entry scoop for effortless 1-second tool-free removal!
     """
     clr = T["snap_fit_gap"]          # 0.12 mm tight Bambu X2D fit!
     w = COVER_POCKET_W - 2.0 * clr   # 50.56 mm
@@ -225,39 +270,55 @@ def build_rear_cover():
     main_plate = rrect_extrude_y(w, h, r, y_in, (y_out - ch) - y_in + 0.05)
     plate = fuse_all([back_bevel, main_plate])
 
-    # Snug top rigid locating hook tongue (0.15 mm Z gap inside top_slot -> zero vertical play!)
-    tongue = box_xyz(-9.5, 9.5, Y_COVER_STEP - 2.2, y_in + 0.5, CAV_H / 2.0 + 0.72, CAV_H / 2.0 + 2.20)
-    plate = plate.fuse(tongue)
-
-    # TWO HIGH-RETENTION UNBREAKABLE XY-PLANE LIVING-SPRING SIDE SNAP LATCHES (L=14.0 mm, t=1.65 mm, 0.83 mm lock, eps=1.05%!)
     half_w = w / 2.0  # 25.28 mm
+
+    # 1. TWO HIGH-RETENTION XY-PLANE LIVING-SPRING SIDE SNAP LATCHES (L=15.0 mm, t=1.85 mm, 0.93 mm lock, eps=1.15%!)
     for sx in (-1, 1):
-        # 1. Cut clean 1.45 mm U-shaped relief slot inboard of the 1.65 mm flex arm (rooted at Z=-3.0, free at Z=-17.0)
-        slot_x0 = (half_w - 3.10) if sx > 0 else -(half_w - 1.65)
-        slot_x1 = (half_w - 1.65) if sx > 0 else -(half_w - 3.10)
-        vert_slot = box_xyz(slot_x0, slot_x1, y_in - 1.0, y_out + 1.0, -18.5, -3.0)
-        # Bottom free-end release cut connecting slot to outer edge at Z in [-18.5, -17.0]
-        bot_slot_x0 = (half_w - 3.10) if sx > 0 else -(half_w + 1.0)
-        bot_slot_x1 = (half_w + 1.0) if sx > 0 else -(half_w - 3.10)
-        bot_slot = box_xyz(bot_slot_x0, bot_slot_x1, y_in - 1.0, y_out + 1.0, -18.5, -17.0)
+        # 1.45 mm U-shaped relief slot inboard of 1.85 mm flex arm (rooted at Z=+1.5, free tip at Z=-13.5)
+        slot_x0 = (half_w - 3.30) if sx > 0 else -(half_w - 1.85)
+        slot_x1 = (half_w - 1.85) if sx > 0 else -(half_w - 3.30)
+        vert_slot = box_xyz(slot_x0, slot_x1, y_in - 1.0, y_out + 1.0, -15.0, 1.5)
+        bot_slot_x0 = (half_w - 3.30) if sx > 0 else -(half_w + 1.0)
+        bot_slot_x1 = (half_w + 1.0) if sx > 0 else -(half_w - 3.30)
+        bot_slot = box_xyz(bot_slot_x0, bot_slot_x1, y_in - 1.0, y_out + 1.0, -15.0, -13.5)
         plate = plate.cut(vert_slot).cut(bot_slot)
 
-        # 2. High-retention outward detent barb (0.95 mm proud -> 0.83 mm positive lock behind 25.40 mm pocket wall!)
-        #    Back locking edge at Y = 25.48 + 0.30 + 1.47 = 27.25 mm engages pocket shoulder at Y = 27.35 mm (0.10 mm dead-flush!)
-        p_barb = cq.Plane(origin=(0.0, y_in + 0.30, -16.8), xDir=(1, 0, 0), normal=(0, 0, 1))
+        # Outward detent barb (1.05 mm proud -> 0.93 mm solid lock past 25.40 mm wall, Y_lock=27.23 vs 27.25 pocket!)
+        p_barb = cq.Plane(origin=(0.0, y_in + 0.25, -13.3), xDir=(1, 0, 0), normal=(0, 0, 1))
         barb = (
             cq.Workplane(p_barb)
             .moveTo(sx * (half_w - 0.5), 0.0)
-            .lineTo(sx * (half_w - 0.5), 1.95)
-            .lineTo(sx * (half_w + 0.05), 1.95)
-            .lineTo(sx * (half_w + 0.95), 1.42)   # crisp 28° exit ramp -> firm secure hold, pops open cleanly via pry notch
-            .lineTo(sx * (half_w + 0.95), 0.88)   # flat crest (|X|=26.23 mm inside 26.50 mm pocket -> 0.0000 mm3 static overlap!)
-            .lineTo(sx * (half_w + 0.05), 0.0)    # 42° entry ramp -> smooth click-in snap
+            .lineTo(sx * (half_w - 0.5), 2.15)
+            .lineTo(sx * (half_w + 0.05), 2.15)
+            .lineTo(sx * (half_w + 1.05), 1.45)   # crisp 35° exit ramp -> firm secure hold, clean pull-off via bottom cutout
+            .lineTo(sx * (half_w + 1.05), 0.90)   # flat crest (|X|=26.33 inside 26.60 pocket -> 0.0000 mm3 static overlap!)
+            .lineTo(sx * (half_w + 0.05), 0.0)    # 42° entry ramp -> effortless click-in
             .close()
-            .extrude(4.8)  # Z in [-16.8, -12.0] inside [-17.3, -11.5] pocket
+            .extrude(5.2)  # Z in [-13.3, -8.1] inside [-14.0, -7.5] pocket
             .val()
         )
         plate = plate.fuse(barb)
+
+    # 2. NEW 3RD XY-PLANE LIVING-SPRING TOP CENTER SNAP LATCH (L=14.0 mm to barb center, t=1.75 mm, 0.90 mm lock, eps=1.21%!)
+    #    Rooted at X=-14.0, extending to free tip X=+3.0; barb centered at X in [-2.6, +2.6] inside [-3.2, +3.2] pocket!
+    top_horiz_slot = box_xyz(-14.0, 4.5, y_in - 1.0, y_out + 1.0, half_w - 3.20, half_w - 1.75)
+    top_end_slot = box_xyz(3.0, 4.5, y_in - 1.0, y_out + 1.0, half_w - 3.20, half_w + 1.0)
+    plate = plate.cut(top_horiz_slot).cut(top_end_slot)
+
+    p_top_barb = cq.Plane(origin=(-2.6, y_in + 0.25, 0.0), xDir=(0, 1, 0), normal=(1, 0, 0))
+    top_barb = (
+        cq.Workplane(p_top_barb)
+        .moveTo(0.0, half_w - 0.5)
+        .lineTo(2.15, half_w - 0.5)
+        .lineTo(2.15, half_w + 0.05)
+        .lineTo(1.45, half_w + 1.02)             # crisp 35° exit shoulder (Y_lock=27.18 vs 27.25 pocket -> dead flush!)
+        .lineTo(0.90, half_w + 1.02)             # flat crest (Z=26.30 inside 26.55 top pocket -> 0.0000 mm3 overlap!)
+        .lineTo(0.0, half_w + 0.05)              # 42° entry ramp
+        .close()
+        .extrude(5.2)  # X in [-2.6, +2.6]
+        .val()
+    )
+    plate = plate.fuse(top_barb)
 
     # Zero-rattle device press ribs extending forward to Y = 22.55 mm (0.05 mm to 22.50 mm factory enclosure back!)
     for rx in (-13.0, 13.0):
@@ -275,84 +336,217 @@ def build_rear_cover():
         )
         plate = plate.cut(slot)
 
-    p_pry = cq.Plane(origin=(-5.0, y_out + 0.2, -h / 2.0), xDir=(0, 1, 0), normal=(1, 0, 0))
-    pry = (
-        cq.Workplane(p_pry)
-        .moveTo(0.0, -0.5).lineTo(0.0, 1.6).lineTo(-1.6, 1.6).lineTo(-3.2, 0.0).lineTo(-3.2, -0.5)
-        .close().extrude(10.0).val()
+    # 3. OPEN BOTTOM FINGER-PULL CUTOUT (15.0 mm wide x 4.5 mm tall open rounded U-notch right through bottom edge!)
+    #    Lets a fingertip/fingernail slide straight into the 6.3 mm deep cavity behind the device and pop the cover off cleanly!
+    pull_u = rrect_extrude_y(15.0, 9.0, 2.2, y_in - 1.0, (y_out - y_in) + 2.0, cx=0.0, cz=-half_w)
+    # Subtle 45° outer-edge lead-in bevel at top of U-notch (Z=-20.8) for super comfortable finger grip (0-support!)
+    p_grip = cq.Plane(origin=(-6.2, y_out + 0.1, -half_w + 4.5), xDir=(0, 1, 0), normal=(1, 0, 0))
+    grip_ch = (
+        cq.Workplane(p_grip)
+        .moveTo(0.0, -0.2).lineTo(0.0, 1.0).lineTo(-1.0, -0.2)
+        .close().extrude(12.4).val()
     )
-    plate = plate.cut(pry)
+    plate = plate.cut(pull_u).cut(grip_ch)
 
     return plate.clean()
 
 
-def _build_single_mechanical_keycap(idx):
-    """Build ONE refined independent Cherry/SA sculpted mechanical keycap (idx=0 Left, 1 Center, 2 Right).
+def _make_keycap_icon_prism(icon_kind, z0, height):
+    """Build a vertical (+Z) 2D-extruded icon solid centered at (0, 0) for conformal debossing into the concave keycap dish.
 
-    v4.0 Industrial Design polish:
-      - Sleek cylindrical cyber-piston actuator shaft (`Ø4.4 mm`) with crisp tactile collar (looks great even in No-Hair Mode!).
-      - Captive retention flange tucked 100% INSIDE the curved headband switch deck (zero chunky overhang below arch!).
-      - Sculpted 6-stage concave-walled PBT Cherry/SA keycap crown (`9.8x9.8 -> 6.8x6.8 mm`, `8.0 mm` tall) with
-        deep spherical finger dish, subtle bottom chamfer skirt, and tactile homing bar on center PWR keycap!
-      - Self-supporting 45° inner flare -> prints UPRIGHT with 100% ZERO SUPPORT!
+    Orientation: right-side up when viewed from the front screen (-Y looking toward +Y):
+      +X = Right, +Y = Up (toward rear of head), -Y = Down (toward screen).
+    All positive/negative features are sized >= 0.60 mm for crisp 0.4 mm nozzle Arachne printing with zero support.
+      - 'gear'   (Left / Settings): 6-tooth settings gear with raised center hole.
+      - 'power'  (Center / Power):  IEC 60417 standby power symbol (⏻).
+      - 'bubble' (Right / Interact): Outlined rounded speech bubble with bottom-left tail.
     """
-    bx = D["button_x_positions"][idx]    # -10.0, 0.0, +10.0 mm
-    cx_top = KC["crown_x_offsets"][idx]  # -11.4, 0.0, +11.4 mm
-    z_base = KC["crown_z_bases"][idx]    #  44.2, 45.0, 44.2 mm
-    tilt = KC["crown_tilt_deg"][idx]     #  +7.5, 0.0, -7.5 deg
+    if icon_kind == "gear":
+        # 6 crisp radial teeth + outer ring minus raised center bore island (min feature >= 0.80 mm!)
+        r_root = 1.65
+        r_tip = 2.42
+        r_hole = 0.78
+        tooth_w = 0.92
+        gear = cyl_z(z0, height, r_root)
+        for k in range(6):
+            ang_deg = k * 60.0
+            tooth = rrect_extrude_z(tooth_w, r_tip * 2.0, 0.20, z0, height)
+            if ang_deg:
+                tooth = tooth.rotate((0, 0, 0), (0, 0, 1), ang_deg)
+            gear = gear.fuse(tooth)
+        gear = gear.cut(cyl_z(z0 - 0.2, height + 0.4, r_hole))
+        return gear.clean()
+
+    if icon_kind == "power":
+        # IEC 60417 Power symbol (⏻): broken C-ring (open at +Y ±52°) + vertical stem (0.82 mm stroke, >=0.60 mm gaps!)
+        cy = -0.08
+        r_mid = 1.82
+        w_stroke = 0.82
+        r_in = r_mid - w_stroke / 2.0
+        r_out = r_mid + w_stroke / 2.0
+        half_gap_deg = 52.0
+        ring = cyl_z(z0, height, r_out, cx=0.0, cy=cy).cut(cyl_z(z0 - 0.2, height + 0.4, r_in, cx=0.0, cy=cy))
+        # Cut upper-center wedge (±52° from +Y)
+        wedge_r = r_out + 1.5
+        wx = wedge_r * math.sin(math.radians(half_gap_deg))
+        wy = wedge_r * math.cos(math.radians(half_gap_deg))
+        p_w = cq.Plane(origin=(0.0, cy, z0 - 0.2), xDir=(1, 0, 0), normal=(0, 0, 1))
+        wedge = (
+            cq.Workplane(p_w)
+            .moveTo(0.0, 0.0)
+            .lineTo(-wx, wy)
+            .lineTo(-wx, wedge_r + 1.0)
+            .lineTo(wx, wedge_r + 1.0)
+            .lineTo(wx, wy)
+            .close()
+            .extrude(height + 0.4)
+            .val()
+        )
+        arc = ring.cut(wedge)
+        # Rounded endcaps on both arc tips for smooth crisp FDM path
+        for sgn in (-1.0, 1.0):
+            ex = sgn * r_mid * math.sin(math.radians(half_gap_deg))
+            ey = cy + r_mid * math.cos(math.radians(half_gap_deg))
+            arc = arc.fuse(cyl_z(z0, height, w_stroke / 2.0, cx=ex, cy=ey))
+        # Vertical power bar from y=+0.05 to y=+2.35
+        stem_y0, stem_y1 = 0.05, 2.35
+        bar = stadium_extrude_z(w_stroke, stem_y1 - stem_y0, z0, height, cx=0.0, cy=(stem_y0 + stem_y1) / 2.0)
+        return arc.fuse(bar).clean()
+
+    if icon_kind == "bubble":
+        # Crisp outlined rounded speech bubble (0.80 mm stroke) with bold pointed bottom-left tail!
+        cy = 0.50
+        outer_pill = rrect_extrude_z(4.55, 3.30, 1.38, z0, height, cx=0.0, cy=cy)
+        inner_pill = rrect_extrude_z(2.95, 1.70, 0.65, z0 - 0.2, height + 0.4, cx=0.0, cy=cy)
+        p_t = cq.Plane(origin=(0.0, 0.0, z0), xDir=(1, 0, 0), normal=(0, 0, 1))
+        tail_raw = (
+            cq.Workplane(p_t)
+            .moveTo(-1.55, -0.60)
+            .lineTo(-0.05, -0.95)
+            .lineTo(-1.60, -2.28)
+            .lineTo(-1.95, -2.08)
+            .close()
+            .extrude(height)
+            .val()
+        )
+        tail_tip = cyl_z(z0, height, 0.26, cx=-1.75, cy=-2.12)
+        bubble = outer_pill.fuse(tail_raw).fuse(tail_tip).cut(inner_pill)
+        return bubble.clean()
+
+    raise ValueError(f"Unknown keycap icon kind: {icon_kind}")
+
+
+def _build_single_mechanical_keycap(idx):
+    """Build ONE coaxial, deadlock-free independent Cherry/SA sculpted mechanical keycap (idx=0 Left, 1 Center, 2 Right).
+
+    v4.2 Coaxial Guided-Skirt Upgrade (100% backwards-compatible with existing 01 head shell & 03 hair):
+      - Coaxial straight vertical travel along X = -10.0 / 0.0 / +10.0 mm, Y = 9.60 mm (zero X-offset binding!).
+      - Flush-flank captive anti-drop flange (8.00 x 11.00 mm) widens along Y ONLY (+0.80 mm catch front & back under
+        the 8.50 x 9.40 mm upper guide collar), sliding straight up from underneath 04_headset with zero deadlock.
+      - Continuous straight vertical guide skirt (8.00 x 8.80 mm) stays engaged inside the switch collar across the
+        entire >= 1.50 mm press stroke, keeping crisp uniform 0.25 mm (X) / 0.30 mm (Y) gaps with zero tilt-jamming!
+      - Sculpted Cherry/SA tapered top crown with concave finger dish (±5° ergonomic top slant only, straight flanks)
+        and tactile homing bump on center PWR keycap; 44.5° self-supporting flare prints upright with 0 support.
+    """
+    bx = D["button_x_positions"][idx]    # -10.0, 0.0, +10.0 mm (coaxial with button & bay!)
     ky = KC["y_center"]                  #   9.60 mm
+    cap_wx = KC["crown_base_x"]          #   8.00 mm
+    cap_dy = KC["crown_base_y"]          #   8.80 mm
+    cap_r = KC["crown_corner_r"]         #   1.30 mm
+    top_wx = KC["crown_top_x"]           #   6.20 mm
+    top_dy = KC["crown_top_y"]           #   6.80 mm
+    flange_wx = KC["flange_w_x"]         #   8.00 mm (flush with skirt X flanks -> passes cleanly up 8.50 mm bay!)
+    flange_dy = KC["flange_d_y"]         #  11.00 mm (+0.80 mm anti-drop catch front & back under 9.40 mm upper bay!)
+    flange_t = KC["flange_thick"]        #   1.25 mm
+    flare_h = KC["stem_flare_h"]         #   3.15 mm (<=44.5° self-supporting & strictly above 03 hair deck keepout!)
+    z_ledge = KC["z_ledges"][idx]        #  42.15, 43.15, 42.15 mm
+    z_skirt_top = KC["z_skirt_tops"][idx]  # 46.50, 47.50, 46.50 mm
+    z_crown_top = KC["z_crown_tops"][idx]  # 51.60, 52.60, 51.60 mm
+    dish_tilt = KC["dish_tilt_deg"][idx]   #  +5.0, 0.0, -5.0 deg
+    dish_depth = KC["dish_depth"]          #   0.95 mm
 
     z_stem_tip = D["height_z"] / 2.0 + D["button_protrusion_z"] + T["keycap_pre_travel"]  # 24.05 mm
-    z_flange_bot = z_base - 2.6          # 41.6 / 42.4 (tucked cleanly INSIDE curved switch deck!)
-    z_flange_top = z_base - 1.2          # 43.0 / 43.8
+    z_flange_top = z_ledge - KC["flange_top_gap"]  # 42.00 / 43.00 mm (0.15 mm rest clearance below ceiling ledge)
+    z_flange_bot = z_flange_top - flange_t         # 40.75 / 41.75 mm
+    z_flare_bot = z_flange_bot - flare_h           # 37.60 / 38.60 mm
 
-    # 1. Precision Ø4.8 mm actuator piston shaft + Ø5.2 mm 45° stability foot (tight 0.22 mm/side bore guidance -> zero wobble!)
+    # 1. Precision Ø4.8 mm actuator piston shaft + Ø5.2 mm 45° stability foot (100% compatible with existing 01_head_shell!)
     foot_pad = cyl_z(z_stem_tip, 0.80, 2.60, cx=bx, cy=ky)
     foot_taper = cq.Solid.makeCone(
         2.60, 2.40, 0.30,
         cq.Vector(bx, ky, z_stem_tip + 0.75),
         cq.Vector(0, 0, 1),
     )
-    stem = cyl_z(z_stem_tip + 1.00, (z_flange_top + 0.8) - (z_stem_tip + 1.00), 2.40, cx=bx, cy=ky)
-    # 40° self-supporting conical flare from Ø4.8 shaft up to wider captive retention flange (8.3 x 11.4 mm -> 0.55 mm catch!)
-    stem_flare = rrect_loft_z(4.8, 4.8, 2.3, z_flange_bot - 4.2, 8.3, 11.4, 1.3, z_flange_bot + 0.05, cx=bx, cy=ky)
-    # 2. Tight captive anti-drop flange tucked strictly inside switch deck (8.3 x 11.4 mm in 8.7 x 11.8 bay -> 0.20 mm/side!)
-    flange = rrect_extrude_z(8.3, 11.4, 1.3, z_flange_bot, z_flange_top - z_flange_bot, cx=bx, cy=ky)
-    # Smooth self-supporting angled neck loft bridging vertical flange (bx) cleanly to tilted crown (cx_top) with ZERO floating corner!
-    w_bot = cq.Workplane(cq.Plane(origin=(bx, ky, z_flange_top - 0.15), xDir=(1, 0, 0), normal=(0, 0, 1))).rect(7.6, 8.8).val()
-    w_top = cq.Workplane(cq.Plane(origin=(cx_top, ky, z_base + 0.60), xDir=(1, 0, 0), normal=(0, 0, 1))).rect(9.3, 9.3).val()
-    neck = cq.Solid.makeLoft([w_bot, w_top], ruled=True)
+    stem = cyl_z(z_stem_tip + 1.00, (z_flange_bot + 0.50) - (z_stem_tip + 1.00), 2.40, cx=bx, cy=ky)
 
-    # 3. Refined Multi-Stage Sculpted Cherry/SA Mechanical Keycap Crown (concave side walls + deep finger scoop!)
-    bw, bd = KC["crown_base_x"] + 0.2, KC["crown_base_y"] + 0.2  # 9.8 x 9.8 mm
-    tw, td = KC["crown_top_x"], KC["crown_top_y"]                # 6.8 x 6.8 mm
-    ch = KC["crown_height"] + 0.2                                # 8.0 mm proud sculpted keycap!
+    # 2. Self-supporting <=44.5° flare from Ø4.8 shaft to flush-X captive anti-drop flange (8.00 x 11.00 mm)
+    stem_flare = rrect_loft_z(4.8, 4.8, 2.3, z_flare_bot, flange_wx, flange_dy, cap_r, z_flange_bot + 0.05, cx=bx, cy=ky)
+    flange = rrect_extrude_z(flange_wx, flange_dy, cap_r, z_flange_bot, flange_t, cx=bx, cy=ky)
 
-    # Crisp bottom reveal chamfer starting at z=0.15 (zero downward-dipping floating corner when tilted ±7.5°!)
-    base_ch = rrect_loft_z(bw - 1.1, bd - 1.1, 1.4, 0.15, bw, bd, 1.6, 0.65)
-    skirt = rrect_extrude_z(bw, bd, 1.6, 0.5, 0.85)
-    # 2-stage concave-feeling Cherry/SA taper (faster initial slope, steeper upper sculpt -> authentic PBT keycap silhouette!)
-    taper_lo = rrect_loft_z(bw, bd, 1.6, 1.15, (bw + tw) * 0.48 + 0.2, (bd + td) * 0.48 + 0.2, 1.45, ch * 0.52)
-    taper_hi = rrect_loft_z((bw + tw) * 0.48 + 0.2, (bd + td) * 0.48 + 0.2, 1.45, ch * 0.515, tw + 0.6, td + 0.6, 1.3, ch - 0.8)
-    top_bevel = rrect_loft_z(tw + 0.6, td + 0.6, 1.3, ch - 0.85, tw - 0.3, td - 0.3, 1.1, ch)
-    crown = fuse_all([base_ch, skirt, taper_lo, taper_hi, top_bevel])
+    # 3. Continuous straight vertical guide skirt (8.00 x 8.80 mm) from flange_top to z_skirt_top (guided across full stroke!)
+    skirt = rrect_extrude_z(cap_wx, cap_dy, cap_r, z_flange_top - 0.10, (z_skirt_top - z_flange_top) + 0.10, cx=bx, cy=ky)
 
-    # Deep sculpted ergonomic spherical-cylindrical concave finger dish (`1.1 mm` deep) on top of keycap!
-    dish_r = 9.0
-    dish = ellipsoid(dish_r, dish_r * 1.12, dish_r * 0.72, center=(0.0, 0.0, ch + dish_r * 0.72 - 1.10))
-    crown = crown.cut(dish)
+    # 4. Sculpted 2-stage Cherry/SA tapered crown above z_skirt_top -> z_crown_top
+    h_taper = z_crown_top - z_skirt_top  # 5.10 mm
+    mid_x = (cap_wx + top_wx) * 0.48 + 0.15
+    mid_y = (cap_dy + top_dy) * 0.48 + 0.15
+    taper_lo = rrect_loft_z(cap_wx, cap_dy, cap_r, z_skirt_top - 0.05, mid_x, mid_y, 1.20, z_skirt_top + h_taper * 0.52, cx=bx, cy=ky)
+    taper_hi = rrect_loft_z(mid_x, mid_y, 1.20, z_skirt_top + h_taper * 0.51, top_wx + 0.45, top_dy + 0.45, 1.10, z_crown_top - 0.65, cx=bx, cy=ky)
+    top_bevel = rrect_loft_z(top_wx + 0.45, top_dy + 0.45, 1.10, z_crown_top - 0.70, top_wx - 0.25, top_dy - 0.25, 0.95, z_crown_top, cx=bx, cy=ky)
 
-    # Subtle tactile homing bar on center PWR keycap (like real mechanical keyboard F/J homing bump!)
-    if idx == 1:
-        homing = ellipsoid(1.5, 0.42, 0.35, center=(0.0, -1.6, ch - 0.92))
-        crown = crown.fuse(homing)
+    keycap = fuse_all([foot_pad, foot_taper, stem, stem_flare, flange, skirt, taper_lo, taper_hi, top_bevel])
 
-    if abs(tilt) > 1e-3:
-        crown = crown.rotate((0, 0, 0), (0, 1, 0), -tilt)
-    crown = crown.translate(cq.Vector(cx_top, ky, z_base))
+    # 5. Ergonomic spherical-cylindrical concave finger dish (±5° outer slant for arch harmony, straight vertical flanks!)
+    dish_r = 8.8
+    dish = ellipsoid(dish_r, dish_r * 1.12, dish_r * 0.70, center=(0.0, 0.0, dish_r * 0.70 - dish_depth))
+    if abs(dish_tilt) > 1e-3:
+        dish = dish.rotate((0, 0, 0), (0, 1, 0), -dish_tilt)
+    dish = dish.translate(cq.Vector(bx, ky, z_crown_top))
+    keycap = keycap.cut(dish)
 
-    keycap = fuse_all([foot_pad, foot_taper, stem, stem_flare, flange, neck, crown]).clean()
-    return keycap
+    # 6. Conformal Functional Icon Deboss (Left: Settings Gear, Center: Power ⏻, Right: Interact Speech Bubble!)
+    #    Uses a shifted copy of the curved concave dish so recess depth is a crisp uniform 0.65 mm everywhere
+    #    with vertical Z walls (0° overhang -> 100% ZERO SUPPORT, readable right-side-up when facing screen!).
+    icons = KC.get("icons", ["gear", "power", "bubble"])
+    icon_depth = float(KC.get("icon_depth", 0.65))
+    if idx < len(icons) and icons[idx]:
+        dish_floor = ellipsoid(
+            dish_r, dish_r * 1.12, dish_r * 0.70,
+            center=(0.0, 0.0, dish_r * 0.70 - dish_depth - icon_depth),
+        )
+        if abs(dish_tilt) > 1e-3:
+            dish_floor = dish_floor.rotate((0, 0, 0), (0, 1, 0), -dish_tilt)
+        dish_floor = dish_floor.translate(cq.Vector(bx, ky, z_crown_top))
+        icon_prism = _make_keycap_icon_prism(icons[idx], z_crown_top - 4.0, 8.0).translate(cq.Vector(bx, ky, 0.0))
+        icon_cut = icon_prism.intersect(dish_floor)
+        keycap = keycap.cut(icon_cut)
+
+    return keycap.clean()
+
+
+def add_keycap_print_pad(keycap_shape, idx):
+    """Attach a built-in Ø16.0 mm breakaway anti-tip stability disc to a print-ready keycap (head-local coords).
+
+    Eliminates 5.5:1 top-heavy tip-over & slicer brim-gap detachment:
+      - Layer 0 (0.24 mm web): 100% solid Ø16.0 mm (201 mm², 9.5x larger than Ø5.2 mm stem!) welded directly to foot_pad.
+      - Layer 1 (0.48 mm outer ring + 4 radial snap tabs): stiffens disc against warping while leaving a clean
+        single-layer break groove around R=2.60..3.25 mm for effortless 2-second snap-off after printing!
+    """
+    bx = D["button_x_positions"][idx]
+    ky = KC["y_center"]
+    z0 = D["height_z"] / 2.0 + D["button_protrusion_z"] + T["keycap_pre_travel"]  # exact z_stem_tip (24.05 mm)
+
+    r_out = KC.get("print_pad_dia", 16.0) / 2.0        # 8.00 mm (Ø16.0 mm)
+    r_in = KC.get("print_pad_inner_r", 3.25)           # 3.25 mm (leaves 0.65 mm tear groove outside Ø5.2 stem)
+    ring_h = KC.get("print_pad_ring_h", 0.48)          # 2 layers @ 0.24 mm
+    web_h = KC.get("print_pad_web_h", 0.24)            # 1 layer crisp breakaway tear web
+    tab_w = KC.get("print_pad_tab_w", 1.4)
+
+    web_disc = cyl_z(z0, web_h, r_out, cx=bx, cy=ky)
+    outer_ring = cyl_z(z0, ring_h, r_out, cx=bx, cy=ky).cut(cyl_z(z0 - 0.1, ring_h + 0.2, r_in, cx=bx, cy=ky))
+    tab_x = box_xyz(bx - (r_in + 0.4), bx + (r_in + 0.4), ky - tab_w / 2.0, ky + tab_w / 2.0, z0, z0 + ring_h)
+    tab_y = box_xyz(bx - tab_w / 2.0, bx + tab_w / 2.0, ky - (r_in + 0.4), ky + (r_in + 0.4), z0, z0 + ring_h)
+    return fuse_all([keycap_shape, web_disc, outer_ring, tab_x, tab_y])
 
 
 def build_keycaps_set():

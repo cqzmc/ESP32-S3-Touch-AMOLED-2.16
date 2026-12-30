@@ -1,14 +1,14 @@
 {
   "version": "4.2.0",
-  "module_count": 6,
-  "piece_count": 8,
+  "module_count": 7,
+  "piece_count": 10,
   "parts": {
     "01_head_shell_charcoal": {
       "color": "charcoal",
       "engine": "CadQuery/OpenCASCADE",
       "solid_count": 1,
       "valid": true,
-      "volume_mm3": 22389.47,
+      "volume_mm3": 22883.81,
       "print_size_mm": [
         56.09,
         56.09,
@@ -28,19 +28,19 @@
       "engine": "CadQuery/OpenCASCADE",
       "solid_count": 1,
       "valid": true,
-      "volume_mm3": 7796.17,
+      "volume_mm3": 7450.29,
       "print_size_mm": [
-        52.46,
-        50.65,
-        6.39
+        52.66,
+        51.58,
+        6.35
       ],
       "world_bbox_mm": [
-        -26.23,
+        -26.33,
         11.88,
         41.2,
-        26.23,
+        26.33,
         22.04,
-        92.01
+        92.63
       ]
     },
     "04_headset_arch_cyan": {
@@ -48,19 +48,19 @@
       "engine": "CadQuery/OpenCASCADE",
       "solid_count": 1,
       "valid": true,
-      "volume_mm3": 18068.79,
+      "volume_mm3": 18868.76,
       "print_size_mm": [
-        86.53,
-        62.41,
-        28.0
+        86.03,
+        62.73,
+        24.42
       ],
       "world_bbox_mm": [
-        -43.25,
+        -43.0,
         -10.76,
         52.45,
-        43.25,
-        17.24,
-        115.72
+        43.0,
+        18.67,
+        115.87
       ]
     },
     "05a_keycap_left_orange": {
@@ -68,19 +68,19 @@
       "engine": "CadQuery/OpenCASCADE",
       "solid_count": 1,
       "valid": true,
-      "volume_mm3": 1204.18,
+      "volume_mm3": 1060.47,
       "print_size_mm": [
-        11.15,
-        11.75,
-        28.48
+        16.0,
+        16.0,
+        27.55
       ],
       "world_bbox_mm": [
-        -16.43,
-        -0.91,
+        -14.0,
+        -0.8,
         91.85,
-        -5.85,
-        10.57,
-        120.46
+        -6.0,
+        10.27,
+        119.79
       ]
     },
     "05b_keycap_center_cyan": {
@@ -88,19 +88,19 @@
       "engine": "CadQuery/OpenCASCADE",
       "solid_count": 1,
       "valid": true,
-      "volume_mm3": 1216.51,
+      "volume_mm3": 1080.19,
       "print_size_mm": [
-        10.31,
-        11.75,
-        29.34
+        16.0,
+        16.0,
+        28.35
       ],
       "world_bbox_mm": [
-        -4.9,
-        -0.83,
+        -4.0,
+        -0.69,
         91.85,
-        4.9,
-        10.66,
-        120.92
+        4.0,
+        10.38,
+        120.61
       ]
     },
     "05c_keycap_right_white": {
@@ -108,52 +108,209 @@
       "engine": "CadQuery/OpenCASCADE",
       "solid_count": 1,
       "valid": true,
-      "volume_mm3": 1204.18,
+      "volume_mm3": 1061.18,
       "print_size_mm": [
-        11.15,
-        11.75,
-        28.48
+        16.0,
+        16.0,
+        27.55
       ],
       "world_bbox_mm": [
-        5.85,
-        -0.91,
+        6.0,
+        -0.8,
         91.85,
-        16.43,
-        10.57,
-        120.46
+        14.0,
+        10.27,
+        119.79
       ]
     },
     "06_body_seated_charcoal": {
-      "color": "charcoal",
+      "color": "charcoal + white + cyan",
       "engine": "CadQuery/OpenCASCADE",
       "solid_count": 1,
       "valid": true,
-      "volume_mm3": 58702.41,
+      "volume_mm3": 58596.1,
       "print_size_mm": [
-        63.26,
-        61.32,
-        45.21
+        63.24,
+        63.03,
+        45.17
       ],
       "world_bbox_mm": [
-        -31.7,
-        -25.14,
-        -0.33,
-        31.68,
-        36.43,
+        -31.62,
+        -27.2,
+        -0.1,
+        31.62,
+        35.83,
         45.07
+      ]
+    },
+    "07a_shoe_sole_left_cyan": {
+      "color": "cyan",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 503.05,
+      "print_size_mm": [
+        14.94,
+        15.76,
+        3.72
+      ],
+      "world_bbox_mm": [
+        -32.52,
+        -26.55,
+        0.15,
+        -18.57,
+        -16.98,
+        15.16
+      ]
+    },
+    "07b_shoe_sole_right_cyan": {
+      "color": "cyan",
+      "engine": "CadQuery/OpenCASCADE",
+      "solid_count": 1,
+      "valid": true,
+      "volume_mm3": 503.05,
+      "print_size_mm": [
+        14.94,
+        15.76,
+        3.72
+      ],
+      "world_bbox_mm": [
+        18.57,
+        -26.55,
+        0.15,
+        32.52,
+        -16.98,
+        15.16
       ]
     },
     "03_hair_crown_white": {
       "color": "white",
       "engine": "Blender 5.2 OpenVDB Vinyl Sculpt (Full STL + CAD STEP Proxy)",
-      "triangles": 155996,
-      "volume_mm3": 43196.08,
+      "triangles": 334120,
+      "volume_mm3": 66397.81,
       "print_size_mm": [
-        79.98,
-        50.96,
-        67.26
+        78.59,
+        60.98,
+        65.71
       ]
     }
   },
-  "total_volume_mm3": 153777.79
+  "body_paint": {
+    "stl_sha256": "8fb459d5111eb118965ca44340a65126dc7c82265bc1d3e341358129898bf87f",
+    "face_runs": [
+      [
+        "white",
+        1299
+      ],
+      [
+        "charcoal",
+        1350
+      ],
+      [
+        "white",
+        1554
+      ],
+      [
+        "charcoal",
+        7313
+      ],
+      [
+        "white",
+        2839
+      ],
+      [
+        "charcoal",
+        46
+      ],
+      [
+        "white",
+        167
+      ],
+      [
+        "charcoal",
+        1945
+      ],
+      [
+        "white",
+        412
+      ],
+      [
+        "charcoal",
+        7485
+      ],
+      [
+        "white",
+        1129
+      ],
+      [
+        "charcoal",
+        3200
+      ],
+      [
+        "white",
+        521
+      ],
+      [
+        "charcoal",
+        3084
+      ],
+      [
+        "white",
+        1059
+      ],
+      [
+        "charcoal",
+        146
+      ],
+      [
+        "white",
+        675
+      ],
+      [
+        "charcoal",
+        132
+      ],
+      [
+        "cyan",
+        258
+      ],
+      [
+        "charcoal",
+        1077
+      ],
+      [
+        "white",
+        109
+      ],
+      [
+        "charcoal",
+        6219
+      ],
+      [
+        "white",
+        1224
+      ],
+      [
+        "charcoal",
+        2049
+      ],
+      [
+        "white",
+        844
+      ],
+      [
+        "charcoal",
+        8497
+      ],
+      [
+        "cyan",
+        3769
+      ],
+      [
+        "charcoal",
+        4754
+      ]
+    ]
+  },
+  "total_volume_mm3": 178404.71
 }

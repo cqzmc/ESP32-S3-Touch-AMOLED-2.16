@@ -42,14 +42,14 @@ jobs:
           python -m pip install -r cad/requirements.txt
       - name: Compile CAD sources
         run: python -m compileall -q cad
-      - name: Rebuild and validate all 7 CadQuery B-Rep mechanical solids
+      - name: Rebuild and validate all 9 CadQuery B-Rep mechanical solids
         run: |
           python - <<'PY'
           import sys
           sys.path.insert(0, "cad")
           from part_head import build_head_shell, build_rear_cover, build_keycaps_set
           from part_headset import build_headset_arch
-          from part_body import build_body_seated
+          from part_body import build_body_seated, build_shoe_soles
 
           parts = {
               "01_head_shell_charcoal": build_head_shell(),
@@ -57,6 +57,7 @@ jobs:
               "04_headset_arch_cyan": build_headset_arch(),
               **build_keycaps_set(),
               "06_body_seated_charcoal": build_body_seated(),
+              **build_shoe_soles(),
           }
           for name, shp in parts.items():
               assert len(shp.Solids()) == 1, f"{name}: solid count != 1"

@@ -1,11 +1,11 @@
 {
   "version": "4.2.0",
-  "profile_tier": "X2D-Calibrated Tight-Tolerance Fast-Print (0.24mm main + 0.20mm keycaps)",
+  "profile_tier": "X2D-Calibrated Anti-Spaghetti High-Reliability (65/60C PEI, 0% Aux Fan, 2W Tree Strong, 0-Gap Brim)",
   "printer": "Bambu Lab X2D 0.4 nozzle",
   "filament": "Bambu PLA Basic @BBL X2D 0.4 nozzle",
   "kits": {
     "AnnieBaby_v4.2_ALL_SinglePlate_Fast_X2D.3mf": {
-      "mode": "fast_tree_struct",
+      "mode": "fast_all_plate",
       "layer_height_mm": 0.24,
       "wall_loops": 3,
       "infill": "10% cubic",
@@ -17,59 +17,60 @@
         "05a_keycap_left_orange.stl",
         "05b_keycap_center_cyan.stl",
         "05c_keycap_right_white.stl",
-        "06_body_seated_charcoal.stl"
+        "06_body_seated_charcoal.stl",
+        "07a_shoe_sole_left_cyan.stl",
+        "07b_shoe_sole_right_cyan.stl"
       ],
-      "estimated_filament_g": 102.61,
-      "estimated_seconds": 13527,
-      "estimated_time_hm": "3h 45m",
-      "support_toolpath_seconds": 1609.4,
+      "estimated_filament_g": 114.68,
+      "estimated_seconds": 16790,
+      "estimated_time_hm": "4h 39m",
+      "support_toolpath_seconds": 1579.3,
       "warning": "",
       "verified_pass": true
     },
-    "AnnieBaby_v4.2_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf": {
+    "AnnieBaby_v4.2_P1_Charcoal_2parts_0Sup_Fast_X2D.3mf": {
       "mode": "fast_zero",
       "layer_height_mm": 0.24,
       "wall_loops": 3,
       "infill": "15% cubic",
       "parts": [
         "01_head_shell_charcoal.stl",
-        "02_rear_cover_charcoal.stl",
-        "06_body_seated_charcoal.stl"
+        "02_rear_cover_charcoal.stl"
       ],
-      "estimated_filament_g": 59.07,
-      "estimated_seconds": 5559,
-      "estimated_time_hm": "1h 32m",
+      "estimated_filament_g": 29.54,
+      "estimated_seconds": 3394,
+      "estimated_time_hm": "0h 56m",
       "support_toolpath_seconds": 0,
       "warning": "",
       "verified_pass": true
     },
     "AnnieBaby_v4.2_P2_White_Hair_Light_Fast_X2D.3mf": {
       "mode": "fast_hair_light",
-      "layer_height_mm": 0.24,
+      "layer_height_mm": 0.2,
       "wall_loops": 2,
       "infill": "15% lightning",
       "parts": [
         "03_hair_crown_white.stl"
       ],
-      "estimated_filament_g": 26.18,
-      "estimated_seconds": 4483,
-      "estimated_time_hm": "1h 14m",
-      "support_toolpath_seconds": 1004.7,
+      "estimated_filament_g": 31.95,
+      "estimated_seconds": 6868,
+      "estimated_time_hm": "1h 54m",
+      "support_toolpath_seconds": 1443.1,
       "warning": "",
       "verified_pass": true
     },
     "AnnieBaby_v4.2_P3_Cyan_Headset_Fast_X2D.3mf": {
-      "mode": "fast_tree_struct",
-      "layer_height_mm": 0.24,
+      "mode": "zero_headset_020",
+      "layer_height_mm": 0.2,
       "wall_loops": 3,
-      "infill": "10% cubic",
+      "infill": "12% cubic",
       "parts": [
         "04_headset_arch_cyan.stl"
       ],
-      "estimated_filament_g": 19.92,
-      "estimated_seconds": 3407,
-      "estimated_time_hm": "0h 56m",
-      "support_toolpath_seconds": 575.0,
+      "estimated_filament_g": 16.73,
+      "estimated_seconds": 3490,
+      "estimated_time_hm": "0h 58m",
+      "support_toolpath_seconds": 0,
       "warning": "",
       "verified_pass": true
     },
@@ -83,9 +84,68 @@
         "05b_keycap_center_cyan.stl",
         "05c_keycap_right_white.stl"
       ],
-      "estimated_filament_g": 3.38,
-      "estimated_seconds": 864,
-      "estimated_time_hm": "0h 14m",
+      "estimated_filament_g": 3.34,
+      "estimated_seconds": 1351,
+      "estimated_time_hm": "0h 22m",
+      "support_toolpath_seconds": 0,
+      "warning": "",
+      "verified_pass": true
+    },
+    "AnnieBaby_v4.2_P5_Hoodie_3color_0Sup_020_X2D.3mf": {
+      "mode": "hoodie",
+      "layer_height_mm": 0.2,
+      "wall_loops": 3,
+      "infill": "15% cubic",
+      "parts": [
+        "06_body_seated_charcoal.stl"
+      ],
+      "estimated_filament_g": 52.0,
+      "estimated_seconds": 8980,
+      "estimated_time_hm": "2h 29m",
+      "support_toolpath_seconds": 0,
+      "warning": "",
+      "verified_pass": true,
+      "palette": {
+        "charcoal": "#343D4C",
+        "white": "#FFF6E7",
+        "cyan": "#32B5D2"
+      },
+      "filament_changes": 10,
+      "painted_triangles": 63156,
+      "filament_usage": [
+        {
+          "filament_id": "GFA00",
+          "id": 1,
+          "main_used_g": 28.68376922607422,
+          "total_used_g": 36.91280746459961
+        },
+        {
+          "filament_id": "GFA00",
+          "id": 2,
+          "main_used_g": 4.322512149810791,
+          "total_used_g": 10.943818092346191
+        },
+        {
+          "filament_id": "GFA00",
+          "id": 3,
+          "main_used_g": 0.766120433807373,
+          "total_used_g": 4.147942066192627
+        }
+      ],
+      "prime_tower_seconds": 1638.8
+    },
+    "AnnieBaby_v4.2_P6_Cyan_ShoeSoles_2pcs_0Sup_016_X2D.3mf": {
+      "mode": "fine_shoe_soles",
+      "layer_height_mm": 0.16,
+      "wall_loops": 3,
+      "infill": "15% cubic",
+      "parts": [
+        "07a_shoe_sole_left_cyan.stl",
+        "07b_shoe_sole_right_cyan.stl"
+      ],
+      "estimated_filament_g": 1.18,
+      "estimated_seconds": 576,
+      "estimated_time_hm": "0h 09m",
       "support_toolpath_seconds": 0,
       "warning": "",
       "verified_pass": true

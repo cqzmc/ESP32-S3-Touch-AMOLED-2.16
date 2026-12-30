@@ -55,20 +55,22 @@ jobs:
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
-          ### 拓竹 Bambu Lab X2D 开箱即打 `.3mf`（v4.2 X2D 实测紧配校准 · PLA Basic）
-          - `AnnieBaby_v4.2_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf`：主体零支撑 3 件（全封闭盾形颈槽头壳 + 14 mm 长弹扣后盖 + 宽底防倾中空身体，`59.07 g / 1h 32m`）
-          - `AnnieBaby_v4.2_P2_White_Hair_Light_Fast_X2D.3mf`：雪白可拆全包头发（2 壁 15% 闪电填充，`26.18 g / 1h 14m`）
-          - `AnnieBaby_v4.2_P3_Cyan_Headset_Fast_X2D.3mf`：青色加固 360° 全圆耳机（`19.92 g / 0h 56m`）
-          - `AnnieBaby_v4.2_P4_Keycaps_3pcs_0Sup_020_X2D.3mf`：三颗独立机械键帽（0.20 mm 零支撑，`3.38 g / 0h 14m`）
-          - `AnnieBaby_v4.2_ALL_SinglePlate_Fast_X2D.3mf`：单盘 8 件合打试样版（`102.61 g / 3h 45m`）
+          ### 拓竹 X2D 分盘工程 · PLA Basic · v4.2 拼色卫衣（分件鞋底版）
+          - P1 炭灰头壳和后盖，免支撑
+          - P2 可拆白发，2 壁闪电填充，双壁强树支撑（优化内壁/支撑/空驶速度与加速度）
+          - P3 青色耳机，双壁强树支撑（优化内壁/支撑/空驶速度与加速度）
+          - P4 三颗独立键帽，单色工程，按需按对象改色再切片
+          - P5 三色卫衣底座主体，0.20 mm 免支撑，分出两块蓝色鞋底并优化内壁/擦料塔速度
+          - P6 两块青色鞋底（隐藏式自锁燕尾免胶插接），0.16 mm 精细层高免支撑
+          - ALL 单色十件试样
 
-          ### 通用模型源文件
-          - 8 件打印级水密 `.stl` + 8 件可编辑 `.step` + 3 份装配总装 `.step`（含头发 / 无头发赛博模式 / 含开发板参照）
-          - `SHA256SUMS.txt`：全部 24 个发布模型文件的校验值
+          ### 通用模型文件
+          - 1 件 Blender 装配源文件 `.blend` + 13 件 STEP（10 件零件 + 3 份装配总装）。头发 STEP 为简化装配模型。
+          - `SHA256SUMS.txt` 包含全部 21 个发布模型文件的校验值。
 
           MIT License — 详细打印与零五金装机步骤见 `docs/INSTALL_GUIDE.md`。
           NOTES
-          assets=(output/STL/*.stl output/STEP/*.step output/3MF/*.3mf output/SHA256SUMS.txt)
+          assets=(output/BLEND/*.blend output/STEP/*.step output/3MF/*.3mf output/SHA256SUMS.txt)
           if gh release view -- "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload --clobber -- "$RELEASE_TAG" "${assets[@]}"
             gh release edit --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md" -- "$RELEASE_TAG"

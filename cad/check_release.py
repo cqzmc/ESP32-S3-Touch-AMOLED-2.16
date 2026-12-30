@@ -2,43 +2,11 @@
 from pathlib import Path, PurePosixPath
 import hashlib
 import json
+from prepare_release import EXPECTED_BLENDS, EXPECTED_STEPS, EXPECTED_3MFS, EXPECTED_PREVIEWS, validate_reports
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 VER = OUT / "verification"
-
-EXPECTED_STLS = [
-    "01_head_shell_charcoal.stl",
-    "02_rear_cover_charcoal.stl",
-    "03_hair_crown_white.stl",
-    "04_headset_arch_cyan.stl",
-    "05a_keycap_left_orange.stl",
-    "05b_keycap_center_cyan.stl",
-    "05c_keycap_right_white.stl",
-    "06_body_seated_charcoal.stl",
-]
-
-EXPECTED_STEPS = [
-    "01_head_shell_charcoal.step",
-    "02_rear_cover_charcoal.step",
-    "03_hair_crown_white.step",
-    "04_headset_arch_cyan.step",
-    "05a_keycap_left_orange.step",
-    "05b_keycap_center_cyan.step",
-    "05c_keycap_right_white.step",
-    "06_body_seated_charcoal.step",
-    "assembly_full_with_device.step",
-    "assembly_full_with_hair.step",
-    "assembly_no_hair_cyberbot.step",
-]
-
-EXPECTED_3MFS = [
-    "AnnieBaby_v4.2_ALL_SinglePlate_Fast_X2D.3mf",
-    "AnnieBaby_v4.2_P1_Charcoal_3parts_0Sup_Fast_X2D.3mf",
-    "AnnieBaby_v4.2_P2_White_Hair_Light_Fast_X2D.3mf",
-    "AnnieBaby_v4.2_P3_Cyan_Headset_Fast_X2D.3mf",
-    "AnnieBaby_v4.2_P4_Keycaps_3pcs_0Sup_020_X2D.3mf",
-]
 
 FORBIDDEN_PREFIXES = ("hardware/", "firmware/", "server/", "tools/", "output/.cache/", "cad/reference/")
 FORBIDDEN_SUFFIXES = (".brep", ".stp", ".dwg", ".pdf", ".gcode", ".bin", ".pyc")
@@ -59,22 +27,17 @@ def main():
         "docs/INSTALL_GUIDE.md",
         ".github/workflows/cad.yml",
         ".github/workflows/release.yml",
-        "output/previews/hero.png",
-        "output/previews/concept_c_v4_4view.png",
-        "output/previews/concept_c_v4_dualmode_hollow.png",
-        "output/previews/concept_c_v4_sections.png",
-        "output/previews/concept_c_v4_exploded.png",
-        "output/previews/concept_c_v4_printbed.png",
         "output/verification/build_manifest.json",
         "output/verification/engineering_verification.json",
         "output/verification/slice_validation_x2d.json",
     }
+    required.update(f"output/previews/{n}" for n in EXPECTED_PREVIEWS)
     required.update(
         p.relative_to(ROOT).as_posix()
         for p in (ROOT / "cad").iterdir()
         if p.is_file() and (p.suffix in (".py", ".json") or p.name == "requirements.txt")
     )
-    required.update(f"output/STL/{n}" for n in EXPECTED_STLS)
+    required.update(f"output/BLEND/{n}" for n in EXPECTED_BLENDS)
     required.update(f"output/STEP/{n}" for n in EXPECTED_STEPS)
     required.update(f"output/3MF/{n}" for n in EXPECTED_3MFS)
 
@@ -90,18 +53,18 @@ def main():
         actual_digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         assert actual_digest == expected_digest, f"File changed since manifest refresh: {rel}"
 
-    assert sorted(p.name for p in (OUT / "STL").glob("*.stl")) == sorted(EXPECTED_STLS), "Unexpected STL files in output/STL"
+    assert not (OUT / "STL").exists(), "output/STL should not exist (intermediate STLs live in output/.cache/stl)"
+    assert sorted(p.name for p in (OUT / "BLEND").glob("*.blend")) == sorted(EXPECTED_BLENDS), "Unexpected files in output/BLEND"
     assert sorted(p.name for p in (OUT / "STEP").glob("*.step")) == sorted(EXPECTED_STEPS), "Unexpected STEP files in output/STEP"
     assert sorted(p.name for p in (OUT / "3MF").glob("*.3mf")) == sorted(EXPECTED_3MFS), "Unexpected 3MF files in output/3MF"
 
     eng = read_json("engineering_verification.json")
     slc = read_json("slice_validation_x2d.json")
-    assert eng["all_passed"] and eng["passed"] == 15 and eng["failed"] == 0, "Engineering verification not 15/15 PASS"
-    assert len(slc["kits"]) == 5 and all(k["verified_pass"] and k["warning"] == "" for k in slc["kits"].values()), "X2D slicing not 5/5 PASS"
+    validate_reports(eng, slc)
 
     print(
-        f"RELEASE_VERIFIED: {len(manifest)} tracked files, 8 STLs, 11 STEPs, "
-        f"5 X2D 3MFs (0 warnings), {eng['passed']}/{eng['total_checks']} CAD checks passed"
+        f"RELEASE_VERIFIED: {len(manifest)} tracked files, {len(EXPECTED_BLENDS)} BLENDs, {len(EXPECTED_STEPS)} STEPs, "
+        f"{len(EXPECTED_3MFS)} X2D 3MFs (0 warnings), {eng['passed']}/{eng['total_checks']} CAD checks passed"
     )
 
 
